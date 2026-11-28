@@ -51,7 +51,7 @@
         <javax.annotation-api.version>1.3.2</javax.annotation-api.version>
         <jansi.version>2.4.3</jansi.version>
         <jaxb-runtime.version>4.0.5</jaxb-runtime.version>
-        <jedis.version>5.1.0</jedis.version>
+        <jedis.version>6.0.0</jedis.version>
         <jetty.version>12.0.15</jetty.version>
         <junit.version>4.13.2</junit.version>
         <jib-maven-plugin.base-image>eclipse-temurin:17</jib-maven-plugin.base-image>

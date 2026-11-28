@@ -7,7 +7,7 @@ import { AxiosResponse } from "axios"
 import { backend } from "./backend"
 
 type Views = "list" | "details" | "form"
-type DetailTabs = "details" | "timeline"
+export type DetailTabs = "details" | "tasks" | "history" | "feeds" | "children"
 
 /**
  * 
@@ -24,6 +24,7 @@ export interface Profile {
 export interface Settings {
     language: string
     profiles: Array<Profile>
+    scenarios: Array<string>
 }
 
 /**

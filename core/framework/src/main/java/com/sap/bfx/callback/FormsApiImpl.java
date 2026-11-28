@@ -208,6 +208,22 @@ public class FormsApiImpl implements FormsApi {
      * @return
      */
     @Override
+    public String getAdditionalInformation() {
+        return form.getAdditionalInformation();
+    }
+
+    /**
+     * @param additionalInformation
+     */
+    @Override
+    public void setAdditionalInformation(String additionalInformation) {
+        form.setAdditionalInformation(additionalInformation);
+    }
+
+    /**
+     * @return
+     */
+    @Override
     public String getTemplateName() {
         return form.getTemplateName();
     }
@@ -224,7 +240,28 @@ public class FormsApiImpl implements FormsApi {
      * @return
      */
     @Override
+    public String getWorkflowAdapter() {
+        return form.getWorkflowAdapter();
+    }
+
+    /**
+     * @param workflowAdapter
+     */
+    @Override
+    public void setWorkflowAdapter(String workflowAdapter) {
+        form.setWorkflowAdapter(workflowAdapter);
+    }
+
+    /**
+     * @return
+     */
+    @Override
     public long getVersion() {
         return form.getVersion();
+    }
+
+    @Override
+    public String generateFunctionalId(String prefix, String postfix) {
+        return formsService.generateFunctionalId(prefix, postfix);
     }
 }

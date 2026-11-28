@@ -45,6 +45,7 @@ class SessionResponse {
     private Map<String, Map<String, String>> dynamicValuehelps;
     private Map<String, String> msgTexts;
     private FrontendOperation operation;
+    private boolean showContext;
 
     /**
      * Constructs a new SessionResponse with the specified session ID, callback result, form, and backend journal.
@@ -137,6 +138,9 @@ class SessionResponse {
             if (value.dynamicValuehelps != null && !value.dynamicValuehelps.isEmpty()) {
                 gen.writeObjectField("dvhs", value.dynamicValuehelps);
             }
+            if (value.form != null && value.form.getAdditionalInformation() != null) {
+                gen.writeStringField("additionalInformation", value.form.getAdditionalInformation());
+            }
             if (value.operation != null) {
                 gen.writeObjectFieldStart("operation");
                 gen.writeStringField("command", value.operation.getCommand());
@@ -145,6 +149,9 @@ class SessionResponse {
                     if (ro.getType() != null) gen.writeStringField("type", ro.getType());
                 }
                 gen.writeEndObject();
+            }
+            if (value.showContext) {
+                gen.writeBooleanField("showContext", true);
             }
 
             gen.writeEndObject();

@@ -156,6 +156,20 @@ public interface FormsApi extends Api {
     void setDetailState(String detailState);
 
     /**
+     * Returns the additional information of the process instance
+     *
+     * @return the additional information
+     */
+    String getAdditionalInformation();
+
+    /**
+     * Sets the additional information of the process instance
+     *
+     * @param additionalInformation
+     */
+    void setAdditionalInformation(String additionalInformation);
+
+    /**
      * Returns the name of the template used to create the process instance
      *
      * @return
@@ -170,9 +184,33 @@ public interface FormsApi extends Api {
     void setTemplateName(String templateName);
 
     /**
+     * Returns the workflow adapter name used for this process instance
+     *
+     * @return
+     */
+    String getWorkflowAdapter();
+
+    /**
+     * Sets the workflow adapter name used for this process instance
+     *
+     * @param workflowAdapter
+     */
+    void setWorkflowAdapter(String workflowAdapter);
+
+    /**
      * Returns the version of the process instance
      *
      * @return
      */
     long getVersion();
+
+    /**
+     * Generates a unique functional ID.
+     *
+     * @param prefix  optional prefix, e.g. {@code "PO"}
+     * @param postfix optional postfix, e.g. {@code "DE"}
+     * @return the generated functional ID
+     */
+    String generateFunctionalId(String prefix, String postfix);
+
 }

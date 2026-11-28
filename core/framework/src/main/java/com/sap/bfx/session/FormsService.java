@@ -100,6 +100,7 @@ public class FormsService extends AbstractAdapterHandlingService<PersistenceAdap
                 EnumUtils.valueById(ProcessState.class, SerializationUtils.getPropText(node, FormUtils.NM_STATE));
         form.setState(ps.isPresent() ? ps.get() : ProcessState.Draft);
         form.setDetailState(SerializationUtils.getPropText(node, FormUtils.NM_DETAIL_STATE));
+        form.setAdditionalInformation(SerializationUtils.getPropText(node, FormUtils.NM_ADDITIONAL_INFORMATION));
 
         return form;
     }
@@ -199,6 +200,25 @@ public class FormsService extends AbstractAdapterHandlingService<PersistenceAdap
     public void delete(String id) {
         final var adapter = this.getAdapter(DATABASE_FORMS);
         adapter.delete(id);
+    }
+
+    /**
+     * Generates a unique functional ID.
+     * Format: [PREFIX-]000000001[-POSTFIX]
+     *
+     * @param prefix  optional prefix, e.g. "PO" — pass {@code null} to omit
+     * @param postfix optional postfix, e.g. "DE" — pass {@code null} to omit
+     * @return the generated functional ID
+     */
+    public String generateFunctionalId(String prefix, String postfix) {
+        final long counter = this.getAdapter(DATABASE_FORMS).nextFunctionalIdCounter();
+        final var number = String.format("%09d", counter);
+        final boolean hasPrefix = prefix != null && !prefix.isBlank();
+        final boolean hasPostfix = postfix != null && !postfix.isBlank();
+        if (hasPrefix && hasPostfix) return prefix + "-" + number + "-" + postfix;
+        if (hasPrefix)               return prefix + "-" + number;
+        if (hasPostfix)              return number + "-" + postfix;
+        return number;
     }
 
     /**

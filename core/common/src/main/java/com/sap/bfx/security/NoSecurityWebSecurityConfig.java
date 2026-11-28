@@ -1,11 +1,15 @@
 package com.sap.bfx.security;
 
+import com.sap.bfx.security.ias.SpaCsrfTokenRequestHandler;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 /**
  * Security configuration for the application when no security is enabled.
@@ -16,6 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @Conditional(NoSecurityCondition.class)
 @Configuration
 @EnableWebSecurity
+@Slf4j
 public class NoSecurityWebSecurityConfig {
 
     /**
@@ -27,10 +32,14 @@ public class NoSecurityWebSecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        log.info("No-Security enabled.");
 // @formatter:off
-        http.authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll());
+        http.authorizeHttpRequests(authorize ->
+                authorize.anyRequest().permitAll())
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()));
 // @formatter:on
         return http.build();
     }
-
 }
