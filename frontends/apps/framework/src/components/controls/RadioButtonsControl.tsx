@@ -51,7 +51,7 @@ export default function (props: ControlProps) {
                     {options.map((it, i) => (
                         <RadioButton
                             key={def.key + "_" + i}
-                            name={def.key}
+                            name={rowId ? def.key + "_" + rowId : def.key}
                             value={it.value}
                             onChange={() => handleChange(dispatch, def, rowId, messages, it.value)}
                             onFocus={() => handleEnterFocus(dispatch, def, rowId, messages)}

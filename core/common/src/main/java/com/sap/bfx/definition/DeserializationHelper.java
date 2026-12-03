@@ -35,6 +35,7 @@ class DeserializationHelper {
         setStringProp(node, element, NM_COL, null);
         setBooleanProp(node, element, NM_SHOW_AS_COLUMN, Boolean.FALSE);
         setStringProp(node, element, NM_CSS, null);
+        setStringProp(node, element, NM_DEVELOPER_COMMENT, null);
         setBooleanProp(node, element, NM_SHOW_LABEL, Boolean.TRUE);
         setBooleanProp(node, element, NM_SHOW_HELP, Boolean.FALSE);
         setBooleanProp(node, element, NM_LINE_BREAK, Boolean.FALSE);

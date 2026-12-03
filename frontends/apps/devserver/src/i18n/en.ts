@@ -125,6 +125,7 @@ export default {
     element_label_editable: "Editable",
     element_label_required: "Required",
     element_label_css: "CSS",
+    element_label_developer_comment: "Developer Comment",
     element_label_show_label: "Show label",
     element_label_show_help: "Show help",
     element_label_line_break: "Line break",

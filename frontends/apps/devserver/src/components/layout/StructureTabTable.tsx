@@ -1022,6 +1022,34 @@ export default function StructureTabTable(props: Props) {
                 },
             },
             {
+                Header: "Developer Comment",
+                accessor: (originalRow: Record<string, any>) => {
+                    return getElemByIndex(originalRow.index)?.developerComment
+                },
+                disableFilters: true,
+                disableSortBy: true,
+                width: 200,
+                Cell: (instance: any) => {
+                    return (
+                        <FlexBox style={{ width: "100%" }}>
+                            <Input
+                                value={getElemByIndex(instance.row.original.index)?.developerComment}
+                                className={classes.largeInput}
+                                onChange={(e) => {
+                                    var v = getElemByIndex(instance.row.original.index)
+                                    if (v != undefined) {
+                                        updateEl({
+                                            ...v,
+                                            developerComment: getInputValue(e),
+                                        })
+                                    }
+                                }}
+                            />
+                        </FlexBox>
+                    )
+                },
+            },
+            {
                 Header: "Show label",
                 accessor: (originalRow: Record<string, any>) => {
                     return getElemByIndex(originalRow.index)?.showLabel

@@ -36,6 +36,7 @@ export type Elem = {
     editable?: string
     required?: string
     css?: string
+    developerComment?: string
     showLabel?: boolean
     showHelp?: boolean
     showAsColumn?: boolean

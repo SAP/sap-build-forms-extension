@@ -50,6 +50,7 @@ public class ElementDefinition {
     private String required;
     private String col;
     private String css;
+    private String developerComment;
     private boolean showLabel;
     private boolean showHelp;
     private boolean lineBreak;

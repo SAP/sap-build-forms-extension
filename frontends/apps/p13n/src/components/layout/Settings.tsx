@@ -125,6 +125,7 @@ export default function (props: SettingsProps) {
                                         )
                                     })}
                                 </Select>
+                                {props.isAdminView && (
                                 <Button
                                     className={classes.headerButton}
                                     design="Transparent"
@@ -136,6 +137,7 @@ export default function (props: SettingsProps) {
                                         id: "p13n_button_new_application",
                                     })}
                                 </Button>
+                                )}
                                 <Button
                                     className={classes.headerButton}
                                     design="Transparent"
