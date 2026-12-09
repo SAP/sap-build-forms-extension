@@ -1,0 +1,12 @@
+# Gitleaks configuration for scenario-learning
+# https://github.com/gitleaks/gitleaks#configuration
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "generated/optimized JS files"
+paths = [
+    '''assets/index-(.*)\.js'''
+]
+#regexes = []
