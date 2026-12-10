@@ -113,15 +113,22 @@ public class IasWebSecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 // @formatter:off
         http
+                // Allow embedding in iframes from same origin and *.kyma.ondemand.com (cockpit)
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.disable())
+                        .contentSecurityPolicy(csp -> csp
+                                .policyDirectives("frame-ancestors 'self' https://*.kyma.ondemand.com")))
                 // enable CORS (Cross-Origin Resource Sharing) support
                 .cors(Customizer.withDefaults())
                 // Stateless REST – no sessions
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // CSRF: disabled for stateless token-based API
+                // CSRF: cookie-based for browser SPA; /api/** excluded because those endpoints are
+                // called server-to-server (cockpit proxy) where no browser CSRF token exchange occurs.
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
+                        .ignoringRequestMatchers("/api/**"))
 //                        .disable())
                 // Authorization rules
                 .authorizeHttpRequests(
@@ -158,8 +165,7 @@ public class IasWebSecurityConfig {
 //                    }}, SecurityContextHolderFilter.class)
 
 
-                // this filter reaads the JWT token from Cookie and uses it to provide user information
-//                .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
+                // this filter reads the JWT token from Cookie and uses it to provide user information
                 .addFilterAfter(new JwtAuthenticationFilter(), BearerTokenAuthenticationFilter.class);
 
                 // change result in case of api calls

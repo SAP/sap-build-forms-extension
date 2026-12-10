@@ -76,7 +76,7 @@ export default function TabTasks(props: Props) {
                     props.tasks.map((task) => (
                         <div key={task.id} className={classes.taskCard}>
                             <Title level="H5" className={classes.taskHeader}>
-                                {task.definitionId ?? task.activityId ?? task.id}
+                                {task.subject ?? task.definitionId ?? task.activityId ?? task.id}
                             </Title>
                             <Form
                                 layout="S1 M2 L2 XL2"

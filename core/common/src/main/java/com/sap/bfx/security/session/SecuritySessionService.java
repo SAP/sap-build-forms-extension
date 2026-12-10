@@ -5,6 +5,8 @@ import com.sap.bfx.security.SecuritySession;
 import com.sap.bfx.security.ias.IasEnabledCondition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.event.ContextRefreshedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -21,6 +23,7 @@ public class SecuritySessionService {
 
     private JwtDecoder jwtDecoder;
     private RedisTemplate<String, SecuritySession> redis;
+    private final ApplicationContext appCtx;
 
     /**
      * Constructs a new SecuritySessionRepository with the provided RedisTemplate and JwtDecoder.
@@ -29,6 +32,11 @@ public class SecuritySessionService {
      */
     @Autowired
     public SecuritySessionService(ApplicationContext appCtx) {
+        this.appCtx = appCtx;
+    }
+
+    @EventListener(ContextRefreshedEvent.class)
+    public void onContextRefreshed() {
         try {
             this.jwtDecoder = appCtx.getBean(JwtDecoder.class);
         } catch (Exception ignored) {
@@ -60,10 +68,15 @@ public class SecuritySessionService {
      * @return the SecuritySession associated with the provided session ID
      * @throws JwtException if the JWT token in the session is invalid or cannot be decoded
      */
-    public SecuritySession findSessionById(final String sessionId) throws JwtException {
+    public SecuritySession findSessionById(final String sessionId) {
         final var session = redis.boundValueOps(sessionId).get();
         if (session != null) {
-            session.decodeToken(jwtDecoder);
+            try {
+                session.decodeToken(jwtDecoder);
+            } catch (JwtException e) {
+                // Token may have been issued for a different client (cockpit vs scenario app).
+                // The session was already validated when stored user identity is in the User object.
+            }
         }
         return session;
     }

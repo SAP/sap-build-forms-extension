@@ -13,7 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,13 +36,8 @@ public class CockpitService extends AbstractAdapterHandlingService<CockpitAdapte
 
     private Map<String, String> scenarioUrls;
 
-    /**
-     * Optional static scenario URL map configured via application properties.
-     * Key: scenario name, value: base URL of the scenario application.
-     * When set, BTP Destination Service is not called.
-     */
-    @Value("#{${forms.cockpit.scenario-urls:{}}}")
-    private Map<String, String> configuredScenarioUrls;
+    @Autowired
+    private Environment environment;
 
     @Value("${forms.workflow.runtime.technicalDestination:SBPA_WORKFLOW_REST_TECHNICAL}")
     private String workflowTechnicalDestinationName;
@@ -83,7 +81,7 @@ public class CockpitService extends AbstractAdapterHandlingService<CockpitAdapte
         this.getAllAdapters().forEach(a -> totalCount.addAndGet(a.findProcesses(result, params)));
         this.checkScenarioUrls();
         result.forEach(process -> {
-            var scenarioUrl = scenarioUrls != null ? scenarioUrls.get(process.getScenarioName()) : null;
+            var scenarioUrl = lookupScenarioUrl(process.getScenarioName());
             if (StringUtils.isBlank(scenarioUrl)) {
                 scenarioUrl = "http://localhost:8080";
             }
@@ -156,7 +154,7 @@ public class CockpitService extends AbstractAdapterHandlingService<CockpitAdapte
             final var process = adapter.findById(id);
             if (process != null) {
                 this.checkScenarioUrls();
-                var scenarioUrl = scenarioUrls != null ? scenarioUrls.get(process.getScenarioName()) : null;
+                var scenarioUrl = lookupScenarioUrl(process.getScenarioName());
                 if (StringUtils.isBlank(scenarioUrl)) scenarioUrl = "http://localhost:8080";
                 process.setScenarioUrl(scenarioUrl);
                 return Optional.of(process);
@@ -165,17 +163,32 @@ public class CockpitService extends AbstractAdapterHandlingService<CockpitAdapte
         return Optional.empty();
     }
 
+    private String lookupScenarioUrl(String scenarioName) {
+        if (scenarioUrls == null || scenarioName == null) return null;
+        String url = scenarioUrls.get(scenarioName);
+        if (StringUtils.isNotBlank(url)) return url;
+        // Normalized match: strip all non-alphanumeric chars and compare case-insensitively.
+        // Handles e.g. "InvoiceApproval V1" matching config key "InvoiceApprovalV1".
+        final String normalized = scenarioName.toLowerCase().replaceAll("[^a-z0-9]", "");
+        return scenarioUrls.entrySet().stream()
+                .filter(e -> normalized.equals(e.getKey().toLowerCase().replaceAll("[^a-z0-9]", "")))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElse(null);
+    }
     /**
      * Check and load scenario URLs if not already loaded.
-     * Uses statically configured URLs from application properties when available;
-     * otherwise falls back to BTP Destination Service lookup.
+     * Uses statically configured URLs from application properties when available
      */
     private void checkScenarioUrls() {
         if (this.scenarioUrls != null) {
             return;
         }
-        if (configuredScenarioUrls != null && !configuredScenarioUrls.isEmpty()) {
-            this.scenarioUrls = configuredScenarioUrls;
+        final var configured = Binder.get(environment)
+                .bind("forms.cockpit.scenario-urls", Bindable.mapOf(String.class, String.class))
+                .orElse(null);
+        if (configured != null && !configured.isEmpty()) {
+            this.scenarioUrls = configured;
             return;
         }
         try {

@@ -376,6 +376,9 @@ public class FormUtils {
             element.setRequired(it.get(NM_REQUIRED).asBoolean());
 
             final var ed = sd.findElementByKey(element.getKey());
+            if (ed == null) {
+                return;
+            }
             element.setValue(readElementData(sd, ed, it));
 
             if (it.get(NM_MESSAGE) != null) {
