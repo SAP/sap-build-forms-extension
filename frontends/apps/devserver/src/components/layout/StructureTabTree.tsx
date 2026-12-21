@@ -453,6 +453,7 @@ export default function StructureTabTree(props: Props) {
                             })}
                         </Breadcrumbs>
                         <Tree
+                            key={props.scenarioMixinName}
                             ref={treeRef}
                             style={{ width: '99%' }}
                             onItemClick={function Ta() {
@@ -1769,6 +1770,20 @@ export default function StructureTabTree(props: Props) {
                                         props.setNewEl({
                                             ...props.el,
                                             css: e.target.attributes.getNamedItem("value")!
+                                                .nodeValue!,
+                                        })
+                                    }}
+                                />
+                            </FormItem>
+                            <FormItem labelContent={<Label>{intl.formatMessage({ id: "element_label_developer_comment" })}</Label>}>
+                                <Input
+                                    value={props.el?.developerComment || ""}
+                                    placeholder={props.el?.developerComment || ""}
+                                    className={classes.largeInput}
+                                    onInput={(e) => {
+                                        props.setNewEl({
+                                            ...props.el,
+                                            developerComment: e.target.attributes.getNamedItem("value")!
                                                 .nodeValue!,
                                         })
                                     }}

@@ -95,6 +95,9 @@ public class ScenarioDefinitionSerializer extends StdSerializer<ScenarioDefiniti
         gen.writeStringField(NM_COL, ed.getCol());
         gen.writeBooleanField(NM_SHOW_AS_COLUMN, ed.isShowAsColumn());
         gen.writeStringField(NM_CSS, ed.getCss());
+        if (ed.getDeveloperComment() != null) {
+            gen.writeStringField(NM_DEVELOPER_COMMENT, ed.getDeveloperComment());
+        }
         gen.writeBooleanField(NM_SHOW_LABEL, ed.isShowLabel());
         gen.writeBooleanField(NM_SHOW_HELP, ed.isShowHelp());
         gen.writeBooleanField(NM_LINE_BREAK, ed.isLineBreak());

@@ -15,6 +15,7 @@ public class DefinitionNames {
     public final static String NM_DEFAULT_LOCALE = "defaultLanguage";
     public final static String NM_DEFAULT_VALUE = "defaultValue";
     public final static String NM_DESIGN = "design";
+    public final static String NM_DEVELOPER_COMMENT = "developerComment";
     public final static String NM_DIALOG_KEY = "dialogKey";
     public final static String NM_DISPLAY_FORMAT = "displayFormat";
     public final static String NM_DOC_URL = "docUrl";

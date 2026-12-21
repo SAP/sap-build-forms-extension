@@ -124,6 +124,7 @@ export default {
     element_label_editable: "Bearbeitbar",
     element_label_required: "Pflichtfeld",
     element_label_css: "CSS",
+    element_label_developer_comment: "Entwicklerkommentar",
     element_label_show_label: "Label anzeigen",
     element_label_show_help: "Hilfe anzeigen",
     element_label_line_break: "Zeilenumbruch",
