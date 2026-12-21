@@ -36,7 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 final var service = SpringUtils.getApplicationContext().getBean(SecuritySessionService.class);
                 final var session = service.findSessionById(id);
 
-                if (session != null && session.getToken() != null) {
+                if (session != null && session.getUser() != null) {
                     // Reconstruct the Spring Security Authentication context for this request thread
                     SecurityContextHolder.getContext().setAuthentication(
                             new UsernamePasswordAuthenticationToken(session.getUser(), session,

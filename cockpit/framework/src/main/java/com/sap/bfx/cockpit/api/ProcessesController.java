@@ -9,18 +9,23 @@ import com.sap.bfx.cockpit.service.FeedEntry;
 import com.sap.bfx.cockpit.service.ProcessPage;
 import com.sap.bfx.exception.BadRequestException;
 import com.sap.bfx.exception.NotFoundException;
+import com.sap.bfx.security.Constants;
 import com.sap.bfx.security.SecurityUtils;
 import com.sap.bfx.workflow.TaskInstance;
 import org.apache.commons.lang3.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -150,6 +155,30 @@ public class ProcessesController {
     }
 
     /**
+     * Builds an HttpEntity that forwards the SECS session cookie from the incoming cockpit request
+     * to the outgoing scenario app proxy call, so the scenario app can authenticate the user.
+     */
+    private HttpEntity<Void> proxyHeaders(HttpServletRequest req) {
+        final var headers = new HttpHeaders();
+        if (req.getCookies() != null) {
+            final var cookieHeader = Arrays.stream(req.getCookies())
+                    .filter(c -> Constants.SECURITY_SESSION_COOKIE_NAME.equals(c.getName()))
+                    .findFirst()
+                    .map(c -> Constants.SECURITY_SESSION_COOKIE_NAME + "=" + c.getValue())
+                    .orElse(null);
+            if (cookieHeader != null) {
+                log.debug("proxyHeaders: forwarding SECS cookie");
+                headers.set(HttpHeaders.COOKIE, cookieHeader);
+            } else {
+                log.warn("proxyHeaders: no SECS cookie found in request");
+            }
+        } else {
+            log.warn("proxyHeaders: no cookies in request");
+        }
+        return new HttpEntity<>(headers);
+    }
+
+    /**
      * Proxy: get display variant for a process by forwarding to the scenario app's ScenarioController.
      */
     @GetMapping(value = "/{id}/displayVariant", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -157,7 +186,8 @@ public class ProcessesController {
     @ResponseBody
     public ResponseEntity<String> getDisplayVariant(
             @PathVariable("id") String id,
-            @RequestParam(value = "language", required = false) String language) {
+            @RequestParam(value = "language", required = false) String language,
+            HttpServletRequest req) {
         if (StringUtils.isBlank(id)) throw new BadRequestException("missing process-id");
         final var process = service.findProcessById(id)
                 .orElseThrow(() -> new NotFoundException("cannot find process with id '" + id + "'"));
@@ -165,7 +195,7 @@ public class ProcessesController {
         if (StringUtils.isNotBlank(language)) url += "?language=" + language;
         log.debug("getDisplayVariant proxy -> {}", url);
         try {
-            final ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            final ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, proxyHeaders(req), String.class);
             return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
         } catch (org.springframework.web.client.RestClientException e) {
             log.warn("displayVariant endpoint unavailable at {}: {}", url, e.getMessage());
@@ -179,14 +209,19 @@ public class ProcessesController {
     @PostMapping(value = "/{id}/cancel", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<String> cancelProcess(@PathVariable("id") String id) {
+    public ResponseEntity<String> cancelProcess(@PathVariable("id") String id, HttpServletRequest req) {
         if (StringUtils.isBlank(id)) throw new BadRequestException("missing process-id");
         final var process = service.findProcessById(id)
                 .orElseThrow(() -> new NotFoundException("cannot find process with id '" + id + "'"));
         final String url = process.getScenarioUrl() + "/api/v1/scenario/process/" + id + "/cancel";
         log.debug("cancelProcess proxy -> {}", url);
-        final ResponseEntity<String> response = restTemplate.postForEntity(url, null, String.class);
-        return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
+        try {
+            final ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, proxyHeaders(req), String.class);
+            return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
+        } catch (org.springframework.web.client.RestClientException e) {
+            log.warn("cancel endpoint unavailable at {}: {}", url, e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body("{\"error\":\"scenario app unavailable\"}");
+        }
     }
 
     /**
@@ -195,14 +230,19 @@ public class ProcessesController {
     @PostMapping(value = "/{id}/template", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<String> useAsTemplate(@PathVariable("id") String id) {
+    public ResponseEntity<String> useAsTemplate(@PathVariable("id") String id, HttpServletRequest req) {
         if (StringUtils.isBlank(id)) throw new BadRequestException("missing process-id");
         final var process = service.findProcessById(id)
                 .orElseThrow(() -> new NotFoundException("cannot find process with id '" + id + "'"));
         final String url = process.getScenarioUrl() + "/api/v1/scenario/process/" + id + "/useAsTemplate";
         log.debug("useAsTemplate proxy -> {}", url);
-        final ResponseEntity<String> response = restTemplate.postForEntity(url, null, String.class);
-        return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
+        try {
+            final ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, proxyHeaders(req), String.class);
+            return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
+        } catch (org.springframework.web.client.RestClientException e) {
+            log.warn("useAsTemplate endpoint unavailable at {}: {}", url, e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body("{\"error\":\"scenario app unavailable\"}");
+        }
     }
 
     /**
@@ -212,14 +252,14 @@ public class ProcessesController {
     @GetMapping(value = "/{id}/cancelable", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<String> isCancelable(@PathVariable("id") String id) {
+    public ResponseEntity<String> isCancelable(@PathVariable("id") String id, HttpServletRequest req) {
         if (StringUtils.isBlank(id)) throw new BadRequestException("missing process-id");
         final var process = service.findProcessById(id)
                 .orElseThrow(() -> new NotFoundException("cannot find process with id '" + id + "'"));
         final String url = process.getScenarioUrl() + "/api/v1/scenario/process/" + id + "/cancelable";
         log.debug("isCancelable proxy -> {}", url);
         try {
-            final ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            final ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, proxyHeaders(req), String.class);
             return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
         } catch (org.springframework.web.client.RestClientException e) {
             log.warn("cancelable endpoint unavailable at {}: {}", url, e.getMessage());
@@ -234,14 +274,14 @@ public class ProcessesController {
     @GetMapping(value = "/{id}/templatable", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public ResponseEntity<String> isTemplatable(@PathVariable("id") String id) {
+    public ResponseEntity<String> isTemplatable(@PathVariable("id") String id, HttpServletRequest req) {
         if (StringUtils.isBlank(id)) throw new BadRequestException("missing process-id");
         final var process = service.findProcessById(id)
                 .orElseThrow(() -> new NotFoundException("cannot find process with id '" + id + "'"));
         final String url = process.getScenarioUrl() + "/api/v1/scenario/process/" + id + "/templatable";
         log.debug("isTemplatable proxy -> {}", url);
         try {
-            final ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            final ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, proxyHeaders(req), String.class);
             return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
         } catch (org.springframework.web.client.RestClientException e) {
             log.warn("templatable endpoint unavailable at {}: {}", url, e.getMessage());

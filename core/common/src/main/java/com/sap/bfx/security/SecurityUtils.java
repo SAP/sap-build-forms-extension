@@ -77,9 +77,20 @@ public final class SecurityUtils {
      * @return the SecuritySession
      */
     public static SecuritySession getSecuritySession() {
+        return SecurityUtils.getSecuritySession(null);
+    }
+
+    /**
+     * Retrieves the SecuritySession from the current security context with SecuritySessionFactory.
+     *
+     * @return the SecuritySession
+     */
+    public static SecuritySession getSecuritySession(SecuritySessionFactory securitySessionFactory) {
         final var credentials = SecurityContextHolder.getContext().getAuthentication().getCredentials();
         if (credentials instanceof SecuritySession securitySession) {
             return securitySession;
+        } else if (null != securitySessionFactory && credentials instanceof Jwt jwtToken) {
+            return securitySessionFactory.create(jwtToken.getTokenValue());
         }
         // we don't have a real security session, but we still want to return a valid object, so we create a
         // new one with a dummy user name

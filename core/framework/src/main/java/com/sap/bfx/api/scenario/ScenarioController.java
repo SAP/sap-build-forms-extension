@@ -17,6 +17,7 @@ import com.sap.bfx.definition.EventType;
 import com.sap.bfx.definition.ProcessState;
 import com.sap.bfx.exception.BadRequestException;
 import com.sap.bfx.security.SecurityService;
+import com.sap.bfx.security.SecuritySessionFactory;
 import com.sap.bfx.security.SecurityUtils;
 import com.sap.bfx.session.*;
 import com.sap.bfx.utils.IdentifierUtils;
@@ -79,6 +80,7 @@ public class ScenarioController {
     private final CancellationService cancellationService;
     private final UseAsTemplateService useAsTemplateService;
     private final DisplayVariantService displayVariantService;
+    private final SecuritySessionFactory securitySessionFactory;
 
     /**
      * Constructor for ScenarioController.
@@ -98,7 +100,8 @@ public class ScenarioController {
                               SessionService sessionService,
                               @Autowired(required = false) CancellationService cancellationService,
                               @Autowired(required = false) UseAsTemplateService useAsTemplateService,
-                              @Autowired(required = false) DisplayVariantService displayVariantService) {
+                              @Autowired(required = false) DisplayVariantService displayVariantService,
+                              final SecuritySessionFactory securitySessionFactory) {
         this.formsService = formsService;
         this.callbackService = callbackService;
         this.securityService = securityService;
@@ -107,6 +110,7 @@ public class ScenarioController {
         this.cancellationService = cancellationService;
         this.useAsTemplateService = useAsTemplateService;
         this.displayVariantService = displayVariantService;
+        this.securitySessionFactory = securitySessionFactory;
         om = JsonMapper.builder().addModule(new JavaTimeModule()).build();
         final SimpleModule module = new SimpleModule();
         module.addSerializer(DateRange.class, new DateRangeSerializer());
@@ -183,7 +187,7 @@ public class ScenarioController {
             throw new BadRequestException("Missing scenarioFieldName");
         }
         Form form = formsService.loadById(formsProcessId);
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
 
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, false, ElementRow.ROOT, IdentifierUtils.key(scenarioFieldName));
@@ -218,7 +222,7 @@ public class ScenarioController {
         }
 
         Form form = formsService.loadById(formsProcessId);
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
 
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, false, ElementRow.ROOT, IdentifierUtils.key(scenarioFieldName));
@@ -255,7 +259,7 @@ public class ScenarioController {
         }
 
         Form form = formsService.loadById(formsProcessId);
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
 
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, false, ElementRow.ROOT, IdentifierUtils.key(scenarioFieldName));
@@ -292,7 +296,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, false, ElementRow.ROOT, IdentifierUtils.key(scenarioFieldName));
 
@@ -329,7 +333,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, false, ElementRow.ROOT, IdentifierUtils.key(scenarioFieldName));
 
@@ -365,7 +369,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, Boolean.FALSE, ElementRow.ROOT,
                 IdentifierUtils.key(scenarioFieldName));
@@ -400,7 +404,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, Boolean.FALSE, ElementRow.ROOT,
                 IdentifierUtils.key(scenarioFieldName));
@@ -435,7 +439,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, Boolean.FALSE, ElementRow.ROOT,
                 IdentifierUtils.key(scenarioFieldName));
@@ -470,7 +474,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, Boolean.FALSE, ElementRow.ROOT,
                 IdentifierUtils.key(scenarioFieldName));
@@ -505,7 +509,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, Boolean.FALSE, ElementRow.ROOT,
                 IdentifierUtils.key(scenarioFieldName));
@@ -545,7 +549,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         String[] sourceKeys = scenarioFieldNames.stream().map(IdentifierUtils::key).toList().toArray(new String[0]);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, Boolean.FALSE, ElementRow.ROOT, sourceKeys);
@@ -599,7 +603,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         String[] sourceKeys = scenarioFieldNames.stream().map(IdentifierUtils::key).toList().toArray(new String[0]);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.GetScenarioControllerAuth, Boolean.FALSE, ElementRow.ROOT, sourceKeys);
@@ -640,7 +644,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.PostScenarioControllerAuth, false, null);
         log.debug("FormsProcessId:{},EventName:{}", formsProcessId, eventName);
@@ -690,7 +694,7 @@ public class ScenarioController {
 
         Form form = formsService.loadById(formsProcessId);
 
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.PostScenarioControllerAuth, false, null);
 
@@ -875,7 +879,7 @@ public class ScenarioController {
                     .body(new ProcessStateResponse("501", "No CancellationService available"));
         }
         final Form form = formsService.loadById(formsProcessId);
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.PostScenarioControllerAuth, false, null);
         cancellationService.cancel(formsProcessId, SecurityUtils.getUserName());
@@ -893,7 +897,7 @@ public class ScenarioController {
             throw new BadRequestException("Missing formsProcessId");
         }
         final Form form = formsService.loadById(formsProcessId);
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.PostScenarioControllerAuth, false, null);
         final String displayVariant = displayVariantService != null
@@ -915,7 +919,7 @@ public class ScenarioController {
                     .body(new ProcessStateResponse("501", "No UseAsTemplateService available"));
         }
         final Form form = formsService.loadById(formsProcessId);
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.PostScenarioControllerAuth, false, null);
         final var templateResult = useAsTemplateService.createFromTemplate(formsProcessId, SecurityUtils.getUserName());
@@ -931,7 +935,7 @@ public class ScenarioController {
             throw new BadRequestException("Missing formsProcessId");
         }
         final Form form = formsService.loadById(formsProcessId);
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.PostScenarioControllerAuth, false, null);
         final boolean enabled = cancellationService != null
@@ -948,7 +952,7 @@ public class ScenarioController {
             throw new BadRequestException("Missing formsProcessId");
         }
         final Form form = formsService.loadById(formsProcessId);
-        final var securitySession = SecurityUtils.getSecuritySession();
+        final var securitySession = SecurityUtils.getSecuritySession(securitySessionFactory);
         securityService.ensureAuthorized(form.getSd().getName(), securitySession.getUser(),
                 EventType.PostScenarioControllerAuth, false, null);
         final boolean enabled = useAsTemplateService != null

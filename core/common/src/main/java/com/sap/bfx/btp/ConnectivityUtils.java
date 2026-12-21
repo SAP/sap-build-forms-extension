@@ -1,5 +1,6 @@
 package com.sap.bfx.btp;
 
+import com.sap.bfx.exception.ExceptionUtils;
 import com.sap.cloud.sdk.cloudplatform.connectivity.*;
 import com.sap.cloud.sdk.cloudplatform.connectivity.exception.DestinationAccessException;
 import com.sap.cloud.sdk.cloudplatform.connectivity.exception.DestinationNotFoundException;
@@ -8,7 +9,6 @@ import com.sap.cloud.sdk.cloudplatform.security.AuthTokenAccessor;
 import com.sap.cloud.sdk.cloudplatform.security.principal.PrincipalAccessor;
 import com.sap.cloud.sdk.cloudplatform.tenant.TenantAccessor;
 import com.sap.cloud.sdk.services.openapi.apiclient.ApiClient;
-import com.sap.bfx.exception.ExceptionUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
@@ -108,9 +108,11 @@ public final class ConnectivityUtils {
      * @throws DestinationNotFoundException if the destination is not found
      */
     public static Destination getDestinationWithForwardUserToken(String destinationName) {
-        log.trace("AuthTokenAccessor.getCurrentToken():{}", AuthTokenAccessor.getCurrentToken().getJwt().getToken());
-        log.trace("TenantAccessor.getCurrentTenant():{}", TenantAccessor.getCurrentTenant());
-        log.trace("PrincipalAccessor.getCurrentPrincipal():{}", PrincipalAccessor.getCurrentPrincipal());
+        if (log.isTraceEnabled()) {
+            log.trace("AuthTokenAccessor.getCurrentToken():{}", AuthTokenAccessor.getCurrentToken().getJwt().getToken());
+            log.trace("TenantAccessor.getCurrentTenant():{}", TenantAccessor.getCurrentTenant());
+            log.trace("PrincipalAccessor.getCurrentPrincipal():{}", PrincipalAccessor.getCurrentPrincipal());
+        }
         DestinationService.Cache.disable();
         DestinationService service = DestinationService.builder().withTimeLimiterConfiguration(ResilienceConfiguration.TimeLimiterConfiguration.of(Duration.ofSeconds(10L))).build();
         DestinationOptions options = DestinationOptions.builder()
