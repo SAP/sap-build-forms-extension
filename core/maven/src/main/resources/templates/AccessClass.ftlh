@@ -38,6 +38,10 @@
     public void set${item.definition.name}Message(final Message v) {
         form.setMessage(this.rowId, "${item.definition.key}", v);
     }
+
+    public void clear${item.definition.name}Message() {
+        form.clearMessage(this.rowId, "${item.definition.key}");
+    }
     </#if>
 </#macro>
 
@@ -170,13 +174,6 @@ public class ${className} implements AccessClass {
     <@visualAttributes item=item/>
 
 <#else>
-    public ${item.returnDataType} get${item.definition.name}Value() {
-        return (${item.returnDataType}) form.getValue(this.rowId, "${item.definition.key}", Object.class).orElse(null);
-    }
-
-    public Optional<${item.returnDataType}> get${item.definition.name}OptVal() {
-        return form.getValue(this.rowId, "${item.definition.key}", Object.class).map(o -> (${item.returnDataType}) o);
-    }
     <#if item.dialog>
 
     public ${item.returnDialogType} get${item.definition.name}Dialog() {
@@ -184,7 +181,15 @@ public class ${className} implements AccessClass {
     }
     </#if>
 
-    public void set${item.definition.name}Value(${item.returnDataType} v) {
+    public ${item.returnDataType} get${item.definition.name}Value() {
+        return (${item.returnDataType}) form.getValue(this.rowId, "${item.definition.key}", Object.class).orElse(null);
+    }
+
+    public Optional<${item.returnDataType}> get${item.definition.name}OptVal() {
+        return form.getValue(this.rowId, "${item.definition.key}", Object.class).map(o -> (${item.returnDataType}) o);
+    }
+
+   public void set${item.definition.name}Value(${item.returnDataType} v) {
         form.setValue(this.rowId, "${item.definition.key}", v);
     }
 

@@ -17,11 +17,13 @@ public enum Severity implements Identifier {
     }
 
     /**
-     * @param minSeverity
-     * @param msg
-     * @return
+     * Checks if the given message has at least the given minimum severity.
+     *
+     * @param msg         The message to check.
+     * @param minSeverity The minimum severity to check against.
+     * @return true if the message has at least the given minimum severity, false otherwise.
      */
-    public static boolean hasMinSeverity(final Severity minSeverity, final Message msg) {
+    public static boolean hasMinSeverity(final Message msg, final Severity minSeverity) {
         switch (minSeverity) {
             case Error:
                 return Error.equals(msg.getSeverity());

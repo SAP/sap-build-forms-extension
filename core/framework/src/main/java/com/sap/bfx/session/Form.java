@@ -386,6 +386,31 @@ public class Form extends ElementRow implements FormAttributes {
     }
 
     /**
+     * Clears the message of the specified element in the form.
+     *
+     * @param rowId rowId of the element
+     * @param key   key of the element
+     */
+    public void clearMessage(final String rowId, final String key) {
+        clearMessage(rowId, FormUtils.findElementByRowAndKey(this, rowId, key));
+    }
+
+    /**
+     * Clears the message of the specified element in the form.
+     *
+     * @param rowId   rowId of the element
+     * @param element the element whose message should be cleared
+     */
+    public void clearMessage(final String rowId, final Element element) {
+        if (element == null) {
+            log.error("Cannot find element for rowid '{}' and key '{}'", rowId, element.getKey());
+            return;
+        }
+        journal.updateMessage(element, rowId, null);
+        element.setMessage(null);
+    }
+
+    /**
      * Traverse all elements in the given row and its child rows, calling the visitor for each element.
      *
      * @param row     row to traverse
