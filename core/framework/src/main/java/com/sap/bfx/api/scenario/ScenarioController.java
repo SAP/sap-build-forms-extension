@@ -95,13 +95,15 @@ public class ScenarioController {
      * @param displayVariantService  optional; if absent, displayVariant endpoint returns null variant
      */
     @Autowired
-    public ScenarioController(final FormsService formsService, final SecurityService securityService,
-                              CallbackService callbackService, ContextFactory contextFactory,
-                              SessionService sessionService,
-                              @Autowired(required = false) CancellationService cancellationService,
-                              @Autowired(required = false) UseAsTemplateService useAsTemplateService,
-                              @Autowired(required = false) DisplayVariantService displayVariantService,
-                              final SecuritySessionFactory securitySessionFactory) {
+    public ScenarioController(final FormsService formsService,
+                              final SecurityService securityService,
+                              final CallbackService callbackService,
+                              final ContextFactory contextFactory,
+                              final SessionService sessionService,
+                              @Autowired(required = false) final CancellationService cancellationService,
+                              @Autowired(required = false) final UseAsTemplateService useAsTemplateService,
+                              @Autowired(required = false) final DisplayVariantService displayVariantService,
+                              @Autowired(required = false) final SecuritySessionFactory securitySessionFactory) {
         this.formsService = formsService;
         this.callbackService = callbackService;
         this.securityService = securityService;
