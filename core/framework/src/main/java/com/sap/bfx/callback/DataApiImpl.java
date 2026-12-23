@@ -6,7 +6,6 @@ import com.sap.bfx.exception.FormsCoreException;
 import com.sap.bfx.session.*;
 import com.sap.bfx.utils.Identifier;
 import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -15,7 +14,7 @@ import java.util.function.Predicate;
  * Implementation of the DataApi interface, providing access and mutation methods for form data,
  * visual attributes, messages, and table operations.
  */
-@Slf4j
+@SuppressWarnings("unused")
 public class DataApiImpl implements DataApi {
     private final Form form;
     @Getter

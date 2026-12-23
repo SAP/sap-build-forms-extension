@@ -2,10 +2,7 @@ package com.sap.bfx.callback;
 
 import com.sap.bfx.callback.operation.FrontendOperation;
 import com.sap.bfx.definition.Severity;
-import lombok.AccessLevel;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -19,6 +16,8 @@ import java.util.Map;
 @Data
 public class CallbackResult {
 
+    @Getter
+    @Setter
     private boolean validate = false;
     private boolean stopProcessing = false;
     private String headerTitle;

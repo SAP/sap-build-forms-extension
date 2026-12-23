@@ -49,8 +49,9 @@ public class CallbackService {
         if (optDefinition.isEmpty()) {
             throw new FormsCoreException("cannot find active scenario definition, please check your configuration!");
         }
-        final var version = ctx.getScenarioDefinition() != null ? ctx.getScenarioDefinition().getVersion() :
-                optDefinition.get().getVersion();
+        final var version = ctx.getScenarioDefinition() != null
+                ? ctx.getScenarioDefinition().getVersion()
+                : optDefinition.get().getVersion();
 
         var result = (previous == null) ? new CallbackResult() : previous;
         var hm = hookMap.get(version);
@@ -103,8 +104,7 @@ public class CallbackService {
                 validate(ctx);
             }
         } catch (NotAuthorizedException e) {
-            log.error("Not authorized to execute callback for app='{}', roles='{}' by user='{}'", e.getAppName(),
-                    e.getAuthObjects(), e.getUser());
+            log.error("Not authorized to execute callback for app='{}', roles='{}' by user='{}'", e.getAppName(), e.getAuthObjects(), e.getUser());
             throw ExceptionUtils.from(e);
         } catch (Throwable t) {
             throw ExceptionUtils.from("Error during lifecycle-hook-call for type '" + type + "'", t);
@@ -124,14 +124,11 @@ public class CallbackService {
      * @param previous    previous result, can be null
      * @return CallbackResult with results of all handlers
      */
-    public CallbackResult callEvent(final Session session, final String sourceRowId, final String sourceKey,
-                                    final EventType type, final Context<? extends AccessClass> ctx,
-                                    CallbackResult previous) {
+    public CallbackResult callEvent(final Session session, final String sourceRowId, final String sourceKey, final EventType type, final Context<? extends AccessClass> ctx, CallbackResult previous) {
 
         log.debug("CallbackService.callEvent: started for {}", sourceKey);
 
-        final var version =
-                ctx.getScenarioDefinition() != null ? ctx.getScenarioDefinition().getVersion() : VersionSelector.IGNORE;
+        final var version = ctx.getScenarioDefinition() != null ? ctx.getScenarioDefinition().getVersion() : VersionSelector.IGNORE;
 
         // Propagate the triggering EventType onto the context so that handlers
         // registered for multiple event types can distinguish which one fired
@@ -140,12 +137,17 @@ public class CallbackService {
             ctxImpl.setEventType(type);
         }
 
+        final var ehm = eventHandlerMap.get(version);
         var result = (previous == null) ? new CallbackResult() : previous;
-        var ehm = eventHandlerMap.get(version);
+
         if (ehm != null && ehm.containsKey(sourceKey)) {
             try {
                 final var info = ehm.get(sourceKey);
                 log.debug("CallbackService.callEvent: event-info: {}", info.toString());
+
+                // in order to work properly we need to set the validate flag from the event itself. Otherwise it
+                // would always be set to false.
+                result.setValidate(info.isValidating());
 
                 // execute all before handlers
                 for (var it : info.handlers) {
@@ -161,7 +163,7 @@ public class CallbackService {
                 }
 
                 // if validation is required then execute validation
-                if (!result.isStopProcessing() && info.isValidating()) {
+                if (!result.isStopProcessing() && result.isValidate()) {
                     validate(ctx);
                 }
 
@@ -206,15 +208,13 @@ public class CallbackService {
             // if not processed and browse event and table then we execute a default event
             if (EventType.Sort.equals(type)) {
                 final var element = FormUtils.findElementByRowAndKey(session.getForm(), sourceRowId, sourceKey);
-                Collections.sort(((Table) element.getValue()).getRows(),
-                        new StandardTableComparator(((Table) element.getValue())));
+                Collections.sort(((Table) element.getValue()).getRows(), new StandardTableComparator(((Table) element.getValue())));
                 session.getJournal().addUpdated(sourceRowId, element, ChangePropertyType.Value, element.getValue());
             } else if (EventType.Browse.equals(type) || EventType.Delete.equals(type)) {
                 final var element = FormUtils.findElementByRowAndKey(session.getForm(), sourceRowId, sourceKey);
                 session.getJournal().addUpdated(sourceRowId, element, ChangePropertyType.Value, element.getValue());
             } else {
-                throw new FormsCoreException(
-                        String.format("No handlers found for '%s' of '%s' in version '%d'", type, sourceKey, version));
+                throw new FormsCoreException(String.format("No handlers found for '%s' of '%s' in version '%d'", type, sourceKey, version));
             }
         }
 
@@ -262,16 +262,13 @@ public class CallbackService {
                     for (var version : versions) {
                         final var sd = scenarioService.findDefinitionByVersion(version).get();
                         final var ed = sd.findElementByKey((String) key);
-                        if ((ed != null && evt.getTypes((String) key).stream()
-                                .anyMatch(t -> evt.match(ed.getKey(), (EventType) t, version))) ||
-                                evt.getTypes().contains(EventType.TriggerEvent)) {
+                        if ((ed != null && evt.getTypes((String) key).stream().anyMatch(t -> evt.match(ed.getKey(), (EventType) t, version))) || evt.getTypes().contains(EventType.TriggerEvent)) {
                             // this event handler matches for the given version. Storing it in the
                             // event-handler-map
                             var ehm = eventHandlerMap.computeIfAbsent(version, k -> new HashMap<>());
                             var eventInfo = ehm.computeIfAbsent((String) key, k -> new EventHandlerInfo(version, ed));
                             eventInfo.add(evt);
-                            log.info("  Event '{}' for '{}' in version '{}' added -> '{}'", evt.getTypes(), key, version,
-                                    evt.getClass().getName());
+                            log.info("  Event '{}' for '{}' in version '{}' added -> '{}'", evt.getTypes(), key, version, evt.getClass().getName());
                         }
                     }
                 });
