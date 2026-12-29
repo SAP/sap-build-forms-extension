@@ -13,20 +13,7 @@ import java.util.Map;
  * CallbackResult is a class that represents the result of a callback operation. It contains information about the
  * validation status, whether to stop processing, header and page titles, messages, and value helps.
  */
-@Data
-public class CallbackResult {
-
-    @Getter
-    @Setter
-    private boolean validate = false;
-    private boolean stopProcessing = false;
-    private String headerTitle;
-    private String pageTitle;
-    @Setter(AccessLevel.NONE)
-    private Collection<Message> messages = new LinkedList<>();
-    @Setter(AccessLevel.NONE)
-    private Map<String, Map<String, String>> valueHelps = new HashMap<>();
-    private FrontendOperation operation;
+public interface CallbackResult {
 
     /**
      * Adds a message to the messages collection. The message will be displayed in the UI with the specified style and
@@ -37,9 +24,7 @@ public class CallbackResult {
      * @param key      the key for the message text (used for localization)
      * @param params   a map of parameters to be used in the message text
      */
-    public void addMessage(MessageStyle style, Severity severity, String key, Map<String, Object> params) {
-        messages.add(new Message(style, severity, key, params));
-    }
+    void addMessage(MessageStyle style, Severity severity, String key, Map<String, Object> params);
 
     /**
      * Adds a message to the messages collection. The message will be displayed in the UI with the specified style.
@@ -47,9 +32,7 @@ public class CallbackResult {
      * @param style the style of the message (e.g., Toast, Dialog)
      * @param msg   the message object containing severity, key, and parameters
      */
-    public void addMessage(MessageStyle style, com.sap.bfx.definition.Message msg) {
-        messages.add(new Message(style, msg.getSeverity(), msg.getKey(), msg.getParams()));
-    }
+    void addMessage(MessageStyle style, com.sap.bfx.definition.Message msg);
 
     /**
      * Adds a text message to the messages collection. The message will be displayed in the UI with the specified style
@@ -59,20 +42,12 @@ public class CallbackResult {
      * @param severity the severity of the message (e.g., Info, Warning, Error)
      * @param text     the text content of the message
      */
-    public void addTextMessage(final MessageStyle style, final Severity severity, final String text) {
-        final var params = new HashMap<String, Object>();
-        params.put("text", text);
-
-        messages.add(new Message(style, severity, "default.msg.text", params));
-    }
-
+    void addTextMessage(final MessageStyle style, final Severity severity, final String text);
     /**
      * Clears the messages collection, after calling this the message structre is empty and no vaalues will be
      * returned to the UI (only if added after this call).
      */
-    public void clearMessages() {
-        messages.clear();
-    }
+    void clearMessages();
 
     /**
      * Adds a value help to the valueHelpVersions map. The value help is identified by a key and contains a map of values.
@@ -80,9 +55,7 @@ public class CallbackResult {
      * @param key    the key for the value help
      * @param values a map of values associated with the value help
      */
-    public void addValuehelp(String key, Map<String, String> values) {
-        valueHelps.put(key, values);
-    }
+    void addValuehelp(String key, Map<String, String> values);
 
     /**
      * Finds a value help in the valueHelpVersions map based on the provided key.
@@ -90,9 +63,7 @@ public class CallbackResult {
      * @param key the key for the value help to find
      * @return a map of values associated with the value help, or null if not found
      */
-    public Map<String, String> findValuehelp(String key) {
-        return valueHelps.get(key);
-    }
+    Map<String, String> findValuehelp(String key);
 
     /**
      * Checks if a value help exists in the valueHelpVersions map based on the provided key.
@@ -100,26 +71,34 @@ public class CallbackResult {
      * @param key the key for the value help to check
      * @return true if the value help exists, false otherwise
      */
-    public boolean hasValuehelp(String key) {
-        return valueHelps.containsKey(key);
-    }
+    boolean hasValuehelp(String key);
 
     /**
      * Deletes a value help from the valueHelpVersions map based on the provided key.
      *
      * @param key the key for the value help to delete
      */
-    public void deleteValuehelp(String key) {
-        valueHelps.remove(key);
-    }
+    void deleteValuehelp(String key);
 
     /**
      * Clears all value helps from the valueHelpVersions map, after calling this the value help structure is empty and no
      * values will be returned to the UI (only if added after this call).
      */
-    public void cleanValuehelps() {
-        valueHelps.clear();
-    }
+    void cleanValuehelps();
+
+    /**
+     * Checks if the current context is in global edit mode.
+     *
+     * @return true if in global edit mode, false otherwise
+     */
+    boolean isGlobalEdit();
+
+    /**
+     * Sets whether the current context is in global edit mode.
+     *
+     * @param globalEdit true to set global edit mode, false otherwise
+     */
+    void setGlobalEdit(boolean globalEdit);
 
     /**
      * Enum representing the style of a message. It can be either a Toast message or a Dialog message.
@@ -149,4 +128,74 @@ public class CallbackResult {
             this.style = style;
         }
     }
+
+    /**
+     * Checks if the current context is in validation mode.
+     *
+     * @return true if in validation mode, false otherwise
+     */
+    boolean isValidate();
+
+    /**
+     * Sets the validation mode for the current context.
+     *
+     * @param validate true to enable validation mode, false to disable it
+     */
+    void setValidate(boolean validate);
+
+    /**
+     * Checks if the processing of the current context should be stopped.
+     *
+     * @return true if processing should be stopped, false otherwise
+     */
+    boolean isStopProcessing();
+
+    /**
+     * Sets whether the processing of the current context should be stopped.
+     *
+     * @param stopProcessing true to stop processing, false to continue
+     */
+    void setStopProcessing(boolean stopProcessing);
+
+    /**
+     * Sets the header title for the current context.
+     *
+     * @param headerTitle the header title to set
+     */
+    void setHeaderTitle(String headerTitle);
+
+    /**
+     * Sets the page title for the current context.
+     *
+     * @param pageTitle the page title to set
+     */
+    void setPageTitle(String pageTitle);
+
+    /**
+     * Gets the messages for the current context.
+     *
+     * @return a collection of messages
+     */
+    Collection<Message> getMessages();
+
+    /**
+     * Gets the value helps for the current context.
+     *
+     * @return a map of value helps
+     */
+    Map<String, Map<String, String>> getValueHelps();
+
+    /**
+     * Gets the frontend operation for the current context.
+     *
+     * @return the frontend operation
+     */
+    FrontendOperation getOperation();
+
+    /**
+     * Sets the frontend operation for the current context.
+     *
+     * @param operation the frontend operation to set
+     */
+    void setOperation(FrontendOperation operation);
 }

@@ -127,7 +127,7 @@ public class AttachmentController {
                 EventType.UploadAttachmentAuth, false, rowId, key);
 
         var context = contextFactory.createContext(securitySession, session.getForm().getSd(), session,
-                session.getDisplayState(), session.getLocale(), rowId, key, null);
+                session.getDisplayState(), session.getLocale(), rowId, key, null, session.isGlobalEdit());
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, context, null);
 
         // TODO(ML) Read and apply Journal if we add some lifecycle/event callbacks here
@@ -137,6 +137,9 @@ public class AttachmentController {
         // callback at end of round-trip
         result = callbackService.callLifecycleHook(LifecycleHookType.EndRoundtrip, context, result);
 
+        // before storing session back to Redis we need to ensure that changed values are copied back
+        sessionService.update(session, context);
+
         // save the session to session store
         final var wg = new CountDownLatch(1);
         taskExecutor.execute(() -> {
@@ -144,7 +147,8 @@ public class AttachmentController {
             wg.countDown();
         });
 
-        final var response = new SessionResponse(session.getId(), result, session.getForm(), session.getJournal());
+        final var response = new SessionResponse(session.getId(), result, session.getForm(), session.getJournal(),
+                session.isGlobalEdit());
         var jsonResponse = ControllerUtils.createSessionResult(response);
 
         // wait until session is stored...
@@ -195,7 +199,8 @@ public class AttachmentController {
                 EventType.DownloadAttachmentAuth, false, null, (String) null);
 
         var context = contextFactory.createContext(securitySession, session.getForm().getSd(), session,
-                session.getDisplayState(), session.getLocale(), null, null, null);
+                session.getDisplayState(), session.getLocale(), null, null, null,
+                session.isGlobalEdit());
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, context, null);
 
         final var opt = attachmentService.load(session.getForm(), key, id, context);
@@ -271,7 +276,7 @@ public class AttachmentController {
                 EventType.DeleteAttachmentAuth, false, rowId, key);
 
         var context = contextFactory.createContext(securitySession, session.getForm().getSd(), session,
-                session.getDisplayState(), session.getLocale(), rowId, key, null);
+                session.getDisplayState(), session.getLocale(), rowId, key, null, session.isGlobalEdit());
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, context, null);
 
         if (!attachmentService.deleteAttachment(session.getForm(), rowId, key, id, context)) {
@@ -281,6 +286,9 @@ public class AttachmentController {
         // callback at end of round-trip
         result = callbackService.callLifecycleHook(LifecycleHookType.EndRoundtrip, context, result);
 
+        // before storing session back to Redis we need to ensure that changed values are copied back
+        sessionService.update(session, context);
+
         // save the session to session store
         final var wg = new CountDownLatch(1);
         taskExecutor.execute(() -> {
@@ -288,7 +296,8 @@ public class AttachmentController {
             wg.countDown();
         });
 
-        final var response = new SessionResponse(session.getId(), result, session.getForm(), session.getJournal());
+        final var response = new SessionResponse(session.getId(), result, session.getForm(), session.getJournal(),
+                session.isGlobalEdit());
         var jsonResponse = ControllerUtils.createSessionResult(response);
 
         // wait until session is stored...

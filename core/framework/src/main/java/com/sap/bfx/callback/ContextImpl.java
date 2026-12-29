@@ -29,6 +29,7 @@ public class ContextImpl<AC extends AccessClass> implements Context<AC> {
     EventType eventType;
     String taskInstanceId;
     Object authObject;
+    boolean globalEdit;
 
     @Override
     public <T extends Api> T getApi(Class<T> apiCls) {
@@ -176,5 +177,23 @@ public class ContextImpl<AC extends AccessClass> implements Context<AC> {
     @Override
     public String getTaskInstanceId() {
         return taskInstanceId;
+    }
+
+    /**
+     * Access to the global edit flag
+     * @return true if in global edit mode, false otherwise
+     */
+    public boolean isGlobalEdit() {
+        return globalEdit;
+    }
+
+    /**
+     * Sets the global edit mode for the current context. This method allows you to enable or disable global edit mode,
+     * which can affect how data is managed and manipulated in the current scenario and form.
+     *
+     * @param globalEdit true to enable global edit mode, false to disable it
+     */
+    public void setGlobalEdit(boolean globalEdit) {
+        this.globalEdit = globalEdit;
     }
 }

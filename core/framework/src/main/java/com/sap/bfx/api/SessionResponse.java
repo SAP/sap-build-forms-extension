@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import com.sap.bfx.callback.CallbackResult;
+import com.sap.bfx.callback.CallbackResultImpl;
 import com.sap.bfx.callback.CallbackService;
 import com.sap.bfx.callback.EventHandler;
 import com.sap.bfx.callback.operation.FrontendOperation;
@@ -46,21 +47,24 @@ class SessionResponse {
     private Map<String, String> msgTexts;
     private FrontendOperation operation;
     private boolean showContext;
+    private boolean globalEdit;
 
     /**
      * Constructs a new SessionResponse with the specified session ID, callback result, form, and backend journal.
      *
      * @param sessionId the unique identifier of the session
-     * @param result    the CallbackResult containing information about the session's state
+     * @param result    the CallbackResultImpl containing information about the session's state
      * @param form      the Form associated with the session
      * @param journal   the BackendJournal containing changes made during the session
+     * @param globalEdit indicates whether the session is in global edit mode
      */
-    public SessionResponse(final String sessionId, final CallbackResult result, final Form form,
-                           final BackendJournal journal) {
+    public SessionResponse(final String sessionId, final CallbackResultImpl result, final Form form,
+                           final BackendJournal journal, boolean globalEdit) {
         this.sessionId = sessionId;
         this.setResult(result);
         this.journal = journal;
         this.form = form;
+        this.globalEdit = globalEdit;
     }
 
     /**
@@ -69,7 +73,7 @@ class SessionResponse {
      *
      * @param result the CallbackResult containing information about the session's state
      */
-    public final void setResult(final CallbackResult result) {
+    public final void setResult(final CallbackResultImpl result) {
         if (result == null) {
             return;
         }
@@ -150,9 +154,8 @@ class SessionResponse {
                 }
                 gen.writeEndObject();
             }
-            if (value.showContext) {
-                gen.writeBooleanField("showContext", true);
-            }
+            gen.writeBooleanField("showContext", value.showContext);
+            gen.writeBooleanField("globalEdit", value.globalEdit);
 
             gen.writeEndObject();
         }
@@ -689,8 +692,8 @@ class SessionResponse {
                 gen.writeEndObject();
             } else if (value instanceof DateRange) {
                 gen.writeStartObject();
-                gen.writeStringField(FormUtils.NM_DATERANGE_FROM, ((DateRange) value).getFrom().format(D_FORMATTER));
-                gen.writeStringField(FormUtils.NM_DATERANGE_TO, ((DateRange) value).getTo().format(D_FORMATTER));
+                gen.writeStringField(FormUtils.NM_DATE_RANGE_FROM, ((DateRange) value).getFrom().format(D_FORMATTER));
+                gen.writeStringField(FormUtils.NM_DATE_RANGE_TO, ((DateRange) value).getTo().format(D_FORMATTER));
                 gen.writeEndObject();
             } else if (value instanceof LinkData) {
                 gen.writeStartObject();

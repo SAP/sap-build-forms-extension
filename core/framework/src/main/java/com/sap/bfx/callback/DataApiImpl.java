@@ -513,8 +513,8 @@ public class DataApiImpl implements DataApi {
      * @param value {@code true} to show the field, {@code false} to hide it.
      */
     @Override
-    public void setVisible(String rowId, Identifier id, boolean value) {
-        setVisible(rowId, id.getIdentifier(), value);
+    public void setVisible(final Context<? extends AccessClass> ctx, String rowId, Identifier id, boolean value) {
+        setVisible(ctx, rowId, id.getIdentifier(), value);
     }
 
     /**
@@ -524,8 +524,8 @@ public class DataApiImpl implements DataApi {
      * @param key   the field key
      * @param value true if visible, false otherwise
      */
-    void setVisible(String rowId, String key, boolean value) {
-        form.setVisible(rowId, key, value);
+    void setVisible(final Context<? extends AccessClass> ctx, String rowId, String key, boolean value) {
+        form.setVisible(ctx, rowId, key, value);
     }
 
     /**
@@ -538,8 +538,8 @@ public class DataApiImpl implements DataApi {
      * @param value    {@code true} to show the field, {@code false} to hide it.
      */
     @Override
-    public void setVisible(String rowId, Identifier prefixId, Identifier id, boolean value) {
-        setVisible(rowId, mixinMap.get(prefixId).get(id), value);
+    public void setVisible(final Context<? extends AccessClass> ctx, String rowId, Identifier prefixId, Identifier id, boolean value) {
+        setVisible(ctx, rowId, mixinMap.get(prefixId).get(id), value);
     }
 
     /**
@@ -551,8 +551,8 @@ public class DataApiImpl implements DataApi {
      * @param value    {@code true} to show the field, {@code false} to hide it.
      */
     @Override
-    public void setVisible(Identifier prefixId, Identifier id, boolean value) {
-        setVisible(ElementRow.ROOT, mixinMap.get(prefixId).get(id), value);
+    public void setVisible(final Context<? extends AccessClass> ctx, Identifier prefixId, Identifier id, boolean value) {
+        setVisible(ctx, ElementRow.ROOT, mixinMap.get(prefixId).get(id), value);
     }
 
     /**
@@ -563,8 +563,8 @@ public class DataApiImpl implements DataApi {
      * @param value {@code true} to show the field, {@code false} to hide it.
      */
     @Override
-    public void setVisible(Identifier id, boolean value) {
-        setVisible(ElementRow.ROOT, id, value);
+    public void setVisible(final Context<? extends AccessClass> ctx, Identifier id, boolean value) {
+        setVisible(ctx, ElementRow.ROOT, id, value);
     }
 
     /**
@@ -576,8 +576,8 @@ public class DataApiImpl implements DataApi {
      * @param value {@code true} to show the field and its descendants, {@code false} to hide them.
      */
     @Override
-    public void setVisibleCascading(final String rowId, final Identifier id, final boolean value) {
-        setVisibleCascading(rowId, id.getIdentifier(), value);
+    public void setVisibleCascading(final Context<? extends AccessClass> ctx, final String rowId, final Identifier id, final boolean value) {
+        setVisibleCascading(ctx, rowId, id.getIdentifier(), value);
     }
 
     /**
@@ -588,8 +588,8 @@ public class DataApiImpl implements DataApi {
      * @param value {@code true} to show the field and its descendants, {@code false} to hide them.
      */
     @Override
-    public void setVisibleCascading(Identifier id, boolean value) {
-        setVisibleCascading(ElementRow.ROOT, id, value);
+    public void setVisibleCascading(final Context<? extends AccessClass> ctx, final Identifier id, final boolean value) {
+        setVisibleCascading(ctx, ElementRow.ROOT, id, value);
     }
 
     /**
@@ -602,8 +602,8 @@ public class DataApiImpl implements DataApi {
      * @param value    {@code true} to show the field and its descendants, {@code false} to hide them.
      */
     @Override
-    public void setVisibleCascading(Identifier prefixId, String rowId, Identifier id, boolean value) {
-        setVisibleCascading(rowId, mixinMap.get(prefixId).get(id), value);
+    public void setVisibleCascading(final Context<? extends AccessClass> ctx, Identifier prefixId, String rowId, Identifier id, boolean value) {
+        setVisibleCascading(ctx, rowId, mixinMap.get(prefixId).get(id), value);
     }
 
     /**
@@ -615,8 +615,8 @@ public class DataApiImpl implements DataApi {
      * @param value    {@code true} to show the field and its descendants, {@code false} to hide them.
      */
     @Override
-    public void setVisibleCascading(Identifier prefixId, Identifier id, boolean value) {
-        setVisibleCascading(ElementRow.ROOT, mixinMap.get(prefixId).get(id), value);
+    public void setVisibleCascading(final Context<? extends AccessClass> ctx, Identifier prefixId, Identifier id, boolean value) {
+        setVisibleCascading(ctx, ElementRow.ROOT, mixinMap.get(prefixId).get(id), value);
     }
 
     /**
@@ -626,11 +626,11 @@ public class DataApiImpl implements DataApi {
      * @param key   the field key
      * @param value true if visible, false otherwise
      */
-    void setVisibleCascading(final String rowId, final String key, final boolean value) {
-        setVisible(rowId, key, value);
+    void setVisibleCascading(final Context<? extends AccessClass> ctx, final String rowId, final String key, final boolean value) {
+        setVisible(ctx, rowId, key, value);
         final var ed = form.getSd().findElementByKey(key);
         ed.getChildren().forEach(it -> it.forEach(
-                e -> setVisibleCascading(rowId, e.getKey(), value)));
+                e -> setVisibleCascading(ctx, rowId, e.getKey(), value)));
     }
 
     /**

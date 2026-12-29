@@ -152,7 +152,7 @@ public class SessionController {
                     EventType.StartProcessAuth, false, sourceRowId, sourceKey);
         }
         var context = contextFactory.createContext(securitySession, null, null, null, null, sourceRowId, sourceKey,
-                session.getTaskInstanceId());
+                session.getTaskInstanceId(), session.isGlobalEdit());
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, context, null);
 
         // read scenario-definition
@@ -165,7 +165,7 @@ public class SessionController {
 
         // Creating "real" context
         context = contextFactory.createContext(securitySession, sd, session, context.getDisplayState(),
-                context.getLocale(), sourceRowId, sourceKey, context.getTaskInstanceId());
+                context.getLocale(), sourceRowId, sourceKey, context.getTaskInstanceId(), session.isGlobalEdit());
 
         // execute event handlers
         var optEvent = EventType.valueByKey(command);
@@ -181,6 +181,9 @@ public class SessionController {
         // callback at end of round-trip
         result = callbackService.callLifecycleHook(LifecycleHookType.EndRoundtrip, context, result);
 
+        // before storing session back to Redis we need to ensure that changed values are copied back
+        sessionService.update(session, context);
+
         // save the session to session store
         final var wg = new CountDownLatch(1);
         taskExecutor.execute(() -> {
@@ -188,9 +191,10 @@ public class SessionController {
             wg.countDown();
         });
 
-        final var response = new SessionResponse(session.getId(), result, session.getForm(), session.getJournal());
+        final var response = new SessionResponse(session.getId(), result, session.getForm(), session.getJournal(),
+                context.isGlobalEdit());
         final var locale = context.getLocale();
-        if (locale != null && sd != null && sd.getTexts() != null) {
+        if (locale != null && sd.getTexts() != null) {
             response.setMsgTexts(sd.getTexts().get(locale));
         }
         var jsonResponse = ControllerUtils.createSessionResult(response);
@@ -283,7 +287,7 @@ public class SessionController {
 
         // Callback at begin of round-trip
         final var preContext =
-                contextFactory.createContext(securitySession, null, null, state, locale, null, null, taskInstanceId);
+                contextFactory.createContext(securitySession, null, null, state, locale, null, null, taskInstanceId, true);
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, preContext, null);
 
         // Collect and define variables for context
@@ -311,7 +315,7 @@ public class SessionController {
         // context!
         var session = sessionService.create(sd, form, preContext);
         var context = contextFactory.createContext(securitySession, sd, session, preContext.getDisplayState(),
-                preContext.getLocale(), null, null, preContext.getTaskInstanceId());
+                preContext.getLocale(), null, null, preContext.getTaskInstanceId(), true);
 
         if (isTaskContext) {
             session.setTaskInstanceId(taskInstanceId);
@@ -335,6 +339,9 @@ public class SessionController {
         // callback at end of round-trip
         result = callbackService.callLifecycleHook(LifecycleHookType.EndRoundtrip, context, result);
 
+        // before storing session back to Redis we need to ensure that changed values are copied back
+        sessionService.update(session, context);
+
         // save the session to session store
         final var wg = new CountDownLatch(1);
         taskExecutor.execute(() -> {
@@ -343,7 +350,8 @@ public class SessionController {
         });
 
         // create response and sent it to client
-        final var response = new SessionResponse(session.getId(), result, session.getForm(), null);
+        final var response = new SessionResponse(session.getId(), result, session.getForm(), null,
+                context.isGlobalEdit());
         response.setShowContext(isShowContext);
         response.setDef(context.getScenarioDefinition());
         response.setValues(session.getForm().getElements());

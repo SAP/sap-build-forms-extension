@@ -4,8 +4,8 @@
         return opt != null && opt.isPresent() && opt.get();
     }
 
-    public void set${item.definition.name}Visible(final boolean v) {
-        form.setVisible(this.rowId, "${item.definition.key}", v);
+    public void set${item.definition.name}Visible(final Context<? extends AccessClass> ctx, final boolean v) {
+        form.setVisible(ctx, this.rowId, "${item.definition.key}", v);
     }
 
     <#if item.canBeEditable>

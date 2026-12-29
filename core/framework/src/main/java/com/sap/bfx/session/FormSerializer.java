@@ -214,8 +214,8 @@ public class FormSerializer extends StdSerializer<Form> {
                     gen.writeEndArray();
                 } else if (dt == DateRange.class) {
                     gen.writeStartObject();
-                    gen.writeStringField(FormUtils.NM_DATERANGE_FROM, ((DateRange) it.getValue()).getFrom().toString());
-                    gen.writeStringField(FormUtils.NM_DATERANGE_TO, ((DateRange) it.getValue()).getTo().toString());
+                    gen.writeStringField(FormUtils.NM_DATE_RANGE_FROM, ((DateRange) it.getValue()).getFrom().toString());
+                    gen.writeStringField(FormUtils.NM_DATE_RANGE_TO, ((DateRange) it.getValue()).getTo().toString());
                     gen.writeEndObject();
                 } else if (dt == LinkData.class) {
                     gen.writeStartObject();

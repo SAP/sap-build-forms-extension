@@ -653,11 +653,11 @@ public class ScenarioController {
 
         final var preCtx =
                 contextFactory.createContext(securitySession, form.getSd(), null, null, null, Form.ROOT, eventName,
-                        null);
+                        null, false);
         var session = sessionService.create(form.getSd(), form, preCtx);
         var ctx = contextFactory.createContext(securitySession, form.getSd(), session, preCtx.getDisplayState(),
                 preCtx.getLocale(), preCtx.getSource().getRowId(), preCtx.getSource().getKey(),
-                preCtx.getTaskInstanceId());
+                preCtx.getTaskInstanceId(), session.isGlobalEdit());
         var result = callbackService.callEvent(session, Form.ROOT, eventName, EventType.TriggerEvent, ctx, null);
         // persist into DB
         //if (ctx.getSaveIntoDB()) {
@@ -726,11 +726,11 @@ public class ScenarioController {
             throw new BadRequestException("The stateValue is not valid");
         }
         final var preCtx =
-                contextFactory.createContext(securitySession, form.getSd(), null, null, null, Form.ROOT, null, null);
+                contextFactory.createContext(securitySession, form.getSd(), null, null, null, Form.ROOT, null, null, false);
         var session = sessionService.create(form.getSd(), form, preCtx);
         var ctx = contextFactory.createContext(securitySession, form.getSd(), session, preCtx.getDisplayState(),
                 preCtx.getLocale(), preCtx.getSource().getRowId(), preCtx.getSource().getKey(),
-                preCtx.getTaskInstanceId());
+                preCtx.getTaskInstanceId(), session.isGlobalEdit());
         FormsApi formsApi = ctx.getApi(FormsApi.class);
         formsApi.save();
         return ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(new ProcessStateResponse("200",

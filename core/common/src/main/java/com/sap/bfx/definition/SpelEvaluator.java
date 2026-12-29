@@ -2,6 +2,7 @@ package com.sap.bfx.definition;
 
 import com.sap.bfx.callback.AccessClass;
 import com.sap.bfx.callback.Context;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.expression.Expression;
 import org.springframework.expression.spel.SpelCompilerMode;
@@ -16,6 +17,7 @@ import org.springframework.expression.spel.support.StandardEvaluationContext;
  *
  * @param <T>
  */
+@Slf4j
 public class SpelEvaluator<T> implements Evaluator<T> {
 
     public static final char START_CHAR = '{';
@@ -41,7 +43,12 @@ public class SpelEvaluator<T> implements Evaluator<T> {
 
     @Override
     public T eval(Context<? extends AccessClass> ctx, boolean isInitial, T defaultValue) {
+        try {
         return expression.getValue(new StandardEvaluationContext(ctx), cls);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            return defaultValue;
+        }
     }
 
     public T eval(Object obj) {

@@ -1,8 +1,6 @@
 package com.sap.bfx.session;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.sap.bfx.callback.*;
 import com.sap.bfx.definition.*;
 import com.sap.bfx.exception.BadRequestException;
@@ -35,8 +33,8 @@ public class FormUtils {
     public static final String NM_DEF_NAME = "dn";
     public static final String NM_DEF_VERSION = "dv";
     public static final String NM_DESCRIPTION = "d";
-    public static final String NM_DATERANGE_FROM = "f";
-    public static final String NM_DATERANGE_TO = "t";
+    public static final String NM_DATE_RANGE_FROM = "f";
+    public static final String NM_DATE_RANGE_TO = "t";
     public static final String NM_DOC_URL = "docUrl";
     public static final String NM_LINK_TEXT = "v";
     public static final String NM_LINK_HREF = "h";
@@ -81,6 +79,7 @@ public class FormUtils {
     public static final String NM_CREATED_AT = "cat";
     public static final String NM_DETAIL_STATE = "dst";
     public static final String NM_ADDITIONAL_INFORMATION = "ai";
+    public static final String NM_GLOBAL_EDIT = "ge";
 
     /**
      * Create a new form instance based on the scenario definition provided.
@@ -112,7 +111,7 @@ public class FormUtils {
 
         if (log.isDebugEnabled()) {
             try {
-                final var om = JsonMapper.builder().addModule(new JavaTimeModule()).build();
+//                final var om = JsonMapper.builder().addModule(new JavaTimeModule()).build();
 //                log.debug("Form.create: {}", om.writeValueAsString(form));
             } catch (Exception e) {
                 log.error("Error parsing form ", e);
@@ -123,17 +122,53 @@ public class FormUtils {
     }
 
     /**
+     * Create a new element map based on the element definitions provided.
+     * All elements are created and default values are set. Default values
+     * that are expression based are evaluated after all elements are created,
+     * so that references to other elements can be used.
+     *
+     * @param eds List of ElementDefinition
+     * @param ctx context
+     * @return ElementMap
+     */
+    public static ElementMap create(final List<ElementDefinition> eds,
+                                    final Context<? extends AccessClass> ctx) {
+        final var result = new ElementMap();
+        final var expressions = new ArrayList<Pair<ElementDefinition, Element>>();
+
+        // first, create all elements
+        for (var ed : eds) {
+            createAndAddElement(result, ed, expressions, ctx);
+        }
+
+        // second, expression based values are evaluated afterward, so that references to other elements
+        // can be used. Order of expression evaluation is not determined!
+        evalDefaultValueExpressions(expressions, ctx);
+
+        if (log.isDebugEnabled()) {
+            try {
+//                final var om = JsonMapper.builder().addModule(new JavaTimeModule()).build();
+//                log.debug("Form.create: {}", om.writeValueAsString(result));
+            } catch (Exception e) {
+                log.error("Error parsing form ", e);
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * Add a new row to a table element identified by rowId and key.
      * The new row is created based on the element definition of the table
      * and all child elements are created as well. Default values are set
      * and expression based default values are evaluated after all elements
      * are created, so that references to other elements can be used.
      *
-     * @param form
-     * @param rowId
-     * @param key
-     * @param ctx
-     * @return
+     * @param form  the form to which the row will be added
+     * @param rowId the ID of the row
+     * @param key   the key of the table element
+     * @param ctx   the context
+     * @return the newly added ElementRow
      */
     public static ElementRow addRow(final Form form, final String rowId, final String key,
                                     final Context<? extends AccessClass> ctx) {
@@ -174,9 +209,9 @@ public class FormUtils {
     /**
      * Delete a row identified by rowId. The root row cannot be deleted.
      *
-     * @param form
-     * @param rowId
-     * @return
+     * @param form  the form from which the row will be deleted
+     * @param rowId the ID of the row to delete
+     * @return the deleted ElementRow, or null if the row cannot be deleted
      */
     public static ElementRow deleteRow(final Form form, final String rowId) {
         // root row cannot be deleted!
@@ -200,9 +235,9 @@ public class FormUtils {
     /**
      * Delete all rows in a table identified by rowId and key.
      *
-     * @param form
-     * @param rowId
-     * @param key
+     * @param form  the form from which the rows will be deleted
+     * @param rowId the ID of the row containing the table
+     * @param key   the key of the table element
      */
     public static void deleteAll(final Form form, final String rowId, final String key) {
         final var element = FormUtils.findElementByRowAndKey(form, rowId, key);
@@ -224,10 +259,10 @@ public class FormUtils {
     /**
      * Get all row IDs of a table identified by rowId and key.
      *
-     * @param form
-     * @param rowId
-     * @param key
-     * @return
+     * @param form  the form containing the table
+     * @param rowId the ID of the row containing the table
+     * @param key   the key of the table element
+     * @return a list of row IDs, or null if the table cannot be found
      */
     public static List<String> getRows(final Form form, final String rowId, final String key) {
         final var element = FormUtils.findElementByRowAndKey(form, rowId, key);
@@ -239,11 +274,11 @@ public class FormUtils {
     }
 
     /**
-     * Check if a row identified by rowId is selected.
+     * Get the selected state of a row identified by rowId.
      *
-     * @param form
-     * @param rowId
-     * @return
+     * @param form  the form containing the row
+     * @param rowId the ID of the row
+     * @return true if the row is selected, false if not, or null if the row cannot be found
      */
     public static boolean isSelected(final Form form, final String rowId) {
         final var r = FormUtils.findRowById(form, null, rowId);
@@ -252,13 +287,10 @@ public class FormUtils {
 
     /**
      * Set the selected state of a row identified by rowId.
-     * If the row is part of a single-select table, all other rows
-     * are set to non-selected.
      *
-     * @param form
-     * @param rowId
-     * @param value
-     * @return
+     * @param form  the form containing the row
+     * @param rowId the ID of the row
+     * @param value true to select the row, false to deselect it
      */
     public static void setSelected(final Form form, final String rowId, final boolean value) {
         final var r = FormUtils.findRowById(form, null, rowId);
@@ -285,10 +317,10 @@ public class FormUtils {
     /**
      * Get all row IDs of a table identified by rowId and key that are selected.
      *
-     * @param form
-     * @param rowId
-     * @param key
-     * @return
+     * @param form  the form containing the table
+     * @param rowId the ID of the row containing the table
+     * @param key   the key of the table element
+     * @return a list of selected row IDs, or an empty list if the table cannot be found
      */
     public static List<String> getSelected(final Form form, final String rowId, final String key) {
         final var result = new ArrayList<String>();
@@ -308,11 +340,11 @@ public class FormUtils {
     /**
      * Iterate over all row IDs of a table identified by rowId and key.
      *
-     * @param form
-     * @param rowId
-     * @param key
-     * @param visitor
-     * @param ctx
+     * @param form    the form containing the table
+     * @param rowId   the ID of the row containing the table
+     * @param key     the key of the table element
+     * @param visitor the visitor to apply to each row ID
+     * @param ctx     the context for evaluation
      */
     public static void forEach(final Form form, final String rowId, final String key, final RowVisitor visitor,
                                final Context<? extends AccessClass> ctx) {
@@ -327,10 +359,12 @@ public class FormUtils {
     }
 
     /**
-     * @param form
-     * @param rowId
-     * @param key
-     * @param predicate
+     * Filter rows of a table identified by rowId and key based on a predicate.
+     *
+     * @param form      the form containing the table
+     * @param rowId     the ID of the row containing the table
+     * @param key       the key of the table element
+     * @param predicate the predicate to apply to each row ID
      */
     public static void filter(final Form form, final String rowId, final String key,
                               final Predicate<String> predicate) {
@@ -401,10 +435,11 @@ public class FormUtils {
     }
 
     /**
-     * @param sd
-     * @param ed
-     * @param node
-     * @return
+     * Read elements from json node and return the element identified by rowId and key.
+     *
+     * @param sd   Scenario definition to be used
+     * @param node JSON node to be read
+     * @return ElementRow instance
      */
     public static Object readElementData(final ScenarioDefinition sd, final ElementDefinition ed, final JsonNode node) {
 
@@ -439,7 +474,7 @@ public class FormUtils {
             }
             if (v.has("d")) {
                 v.get("d").fields()
-                 .forEachRemaining(entry -> table.getData().put(entry.getKey(), readElementRow(sd, entry.getValue())));
+                        .forEachRemaining(entry -> table.getData().put(entry.getKey(), readElementRow(sd, entry.getValue())));
             }
             table.setPos(v.get("p").asInt(0));
             table.setPageSize(v.get("ps").asInt(10));
@@ -467,8 +502,8 @@ public class FormUtils {
             return atts;
         } else if (dt == DateRange.class) {
             final var d = new DateRange();
-            d.setFrom(LocalDate.parse(v.get(NM_DATERANGE_FROM).asText()));
-            d.setTo(LocalDate.parse(v.get(NM_DATERANGE_TO).asText()));
+            d.setFrom(LocalDate.parse(v.get(NM_DATE_RANGE_FROM).asText()));
+            d.setTo(LocalDate.parse(v.get(NM_DATE_RANGE_TO).asText()));
             return d;
         } else if (dt == LinkData.class) {
             final var l = new LinkData();
@@ -506,10 +541,11 @@ public class FormUtils {
     }
 
     /**
-     * @param node
-     * @param clz
-     * @param <T>
-     * @return
+     * Read elements from json node and return the element identified by rowId and key.
+     *
+     * @param node JSON node to be read
+     * @param clz  Class of the element to be returned
+     * @return ElementRow instance
      */
     public static <T> T readElementData(final JsonNode node, final Class<T> clz) {
         if (clz.equals(Boolean.class) || clz.equals(boolean.class)) {
@@ -534,11 +570,13 @@ public class FormUtils {
     }
 
     /**
-     * @param sd
-     * @param root
-     * @param globalEditable
-     * @param isInitial
-     * @param ctx
+     * Calculate visual attributes for all elements in the form based on the scenario definition and the context.
+     *
+     * @param sd             ScenarioDefinition
+     * @param root           Root ElementRow
+     * @param globalEditable Global editable flag
+     * @param isInitial      Flag indicating if this is the initial calculation
+     * @param ctx            Context for evaluation
      */
     public static void calculateVisualAttributes(final ScenarioDefinition sd, final ElementRow root,
                                                  final boolean globalEditable, boolean isInitial,
@@ -549,10 +587,12 @@ public class FormUtils {
     }
 
     /**
-     * @param elements
-     * @param ed
-     * @param expressions
-     * @param ctx
+     * Create an element and add it to the provided element map.
+     *
+     * @param elements    ElementMap to which the created element will be added
+     * @param ed          ElementDefinition of the element to be created
+     * @param expressions Collection of expressions associated with the element
+     * @param ctx         Context for evaluation
      */
     private static void createAndAddElement(ElementMap elements, ElementDefinition ed,
                                             final Collection<Pair<ElementDefinition, Element>> expressions,
@@ -563,13 +603,16 @@ public class FormUtils {
         elements.put(ed.getKey(), element);
 
         // iterate over all child elements but avoid collection types (because these are handled differently)
-        ed.getChildren().stream().filter(it1 -> !ed.isCollection() || it1 != ed.getElements())
-          .forEach(it1 -> it1.forEach(it2 -> createAndAddElement(elements, it2, expressions, ctx)));
+        ed.getChildren().stream()
+                .filter(it1 -> !ed.isCollection() || it1 != ed.getElements())
+                .forEach(it1 -> it1.forEach(it2 -> createAndAddElement(elements, it2, expressions, ctx)));
     }
 
     /**
-     * @param expressions
-     * @param ctx
+     * Evaluate default value expressions for the provided collection of element-definition and element pairs.
+     *
+     * @param expressions Collection of element-definition and element pairs
+     * @param ctx         Context for evaluation
      */
     private static void evalDefaultValueExpressions(final Collection<Pair<ElementDefinition, Element>> expressions,
                                                     final Context<? extends AccessClass> ctx) {
@@ -584,13 +627,15 @@ public class FormUtils {
     }
 
     /**
-     * @param sd
-     * @param root
-     * @param element
-     * @param rowId
-     * @param globalEditable
-     * @param isInitial
-     * @param ctx
+     * Calculate visual attributes for the provided element based on the scenario definition and the context.
+     *
+     * @param sd             ScenarioDefinition
+     * @param root           Root ElementRow
+     * @param element        Element for which to calculate visual attributes
+     * @param rowId          Row ID of the element
+     * @param globalEditable Global editable flag
+     * @param isInitial      Flag indicating if this is the initial calculation
+     * @param ctx            Context for evaluation
      */
     private static void calculateVisualAttributes(final ScenarioDefinition sd, final ElementRow root,
                                                   final Element element, final String rowId,
@@ -617,23 +662,23 @@ public class FormUtils {
         // TODO(ML) Check the inner findElementByRowAndKey if we can avoid this call and direct access the element?!
         // handling of "structural" children but within the same row
         ed.getChildren().stream().filter(it1 -> !ed.isCollection() || it1 != ed.getElements())
-          .forEach(it1 -> it1.forEach(it2 -> {
-              final var child = FormUtils.findElementByRowAndKey(root, rowId, it2.getKey());
-              calculateVisualAttributes(sd, root, child, rowId, globalEditable, isInitial, ctx);
-              if (ed.isVisualDependent()) {
-                  element.setVisible(element.isVisible() || child.isVisible());
-              }
-          }));
+                .forEach(it1 -> it1.forEach(it2 -> {
+                    final var child = FormUtils.findElementByRowAndKey(root, rowId, it2.getKey());
+                    calculateVisualAttributes(sd, root, child, rowId, globalEditable, isInitial, ctx);
+                    if (ed.isVisualDependent()) {
+                        element.setVisible(element.isVisible() || child.isVisible());
+                    }
+                }));
     }
 
     /**
      * Find an element by rowId and key. If the element is part of a table, the rowId identifies the row in which
      * the element is located.
      *
-     * @param root
-     * @param rowId
-     * @param key
-     * @return
+     * @param root  Root ElementRow
+     * @param rowId Row ID of the element to find
+     * @param key   Key of the element to find
+     * @return The found Element, or null if not found
      */
     public static Element findElementByRowAndKey(final ElementRow root, final String rowId, final String key) {
         final var row = findRowById(root, null, rowId);
@@ -647,10 +692,10 @@ public class FormUtils {
     /**
      * Find a row by rowId. The rowId identifies the row in which the element is located.
      *
-     * @param root
-     * @param parent
-     * @param rowId
-     * @return
+     * @param root   Root ElementRow
+     * @param parent Parent Element
+     * @param rowId  Row ID of the element to find
+     * @return A Pair containing the found ElementRow and its parent Element, or null if not found
      */
     public static Pair<ElementRow, Element> findRowById(final ElementRow root, final Element parent,
                                                         final String rowId) {
@@ -682,12 +727,12 @@ public class FormUtils {
     /**
      * Find the parent element of an element identified by rowId and key.
      *
-     * @param rowId
-     * @param key
-     * @param row
-     * @param parentRowId
-     * @param parentElement
-     * @return
+     * @param rowId         Row ID of the element to find
+     * @param key           Key of the element to find
+     * @param row           Root ElementRow
+     * @param parentRowId   Row ID of the parent element
+     * @param parentElement Parent Element
+     * @return A Pair containing the parent row ID and parent Element, or null if not found
      */
     public static Pair<String, Element> findParent(final String rowId, final String key, final ElementRow row,
                                                    final String parentRowId, final Element parentElement) {
@@ -712,12 +757,58 @@ public class FormUtils {
         return null;
     }
 
+    /**
+     * Synchronize two element maps. The source element map is used to update the target element map.
+     * The backend journal is updated accordingly.
+     *
+     * @param sd      Scenario definition
+     * @param journal Backend journal
+     * @param src     Source element map
+     * @param tgt     Target element map
+     */
+    public static void sync(final ScenarioDefinition sd, final BackendJournal journal, final Form form,
+                            final String rowId, final ContextImpl<? extends AccessClass> ctx,
+                            final List<ElementDefinition> defs, final ElementMap src, final ElementMap tgt) {
+        for (final var def : defs) {
+            final var srcElement = src.get(def.getKey());
+            final var tgtElement = tgt.get(def.getKey());
+
+            // before copying any values, we need to calcuate the visual attributes for the source element,
+            // so that we can compare them with the target element
+            {
+                final var row = findRowById(form, null, rowId).getLeft();
+                calculateVisualAttributes(sd, row, srcElement, rowId, ctx.isGlobalEdit(), true, ctx);
+            }
+
+            journal.updateMessage(tgtElement, rowId, srcElement.getMessage());
+            tgtElement.setMessage(srcElement.getMessage());
+            journal.updateEditable(tgtElement, rowId, srcElement.isEditable());
+            tgtElement.setEditable(srcElement.isEditable());
+            journal.updateRequired(tgtElement, rowId, srcElement.isRequired());
+            tgtElement.setRequired(srcElement.isRequired());
+            journal.updateVisible(tgtElement, rowId, srcElement.isVisible());
+            tgtElement.setVisible(srcElement.isVisible());
+
+
+            if (!def.isCollection()) {
+                journal.updateValue(tgtElement, rowId, srcElement.getValue(), false);
+                tgtElement.setValue(srcElement.getValue());
+            } else {
+                tgtElement.setValue(srcElement.getValue());
+                journal.addUpdated(rowId, tgtElement, ChangePropertyType.Value, tgtElement.getValue());
+            }
+        }
+    }
 
     /**
-     * @param ed
-     * @param expressions
-     * @param ctx
-     * @return
+     * Create a new element based on the provided element definition and context.
+     * If the default value of the element definition is an expression, it is added to the expressions collection
+     * for later evaluation. Otherwise, the default value is evaluated and set immediately.
+     *
+     * @param ed          ElementDefinition of the element to be created
+     * @param expressions Collection of expressions associated with the element
+     * @param ctx         Context for evaluation
+     * @return The created Element
      */
     private static Element createElement(final ElementDefinition ed,
                                          final Collection<Pair<ElementDefinition, Element>> expressions,

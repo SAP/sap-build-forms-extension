@@ -93,6 +93,7 @@ public class SessionRedisSerializer implements RedisSerializer<Session> {
             gen.writeStringField(FormUtils.NM_ID, value.getId());
             gen.writeStringField(FormUtils.NM_LOCALE, value.getLocale().toString());
             gen.writeStringField(FormUtils.NM_STATE, value.getDisplayState());
+            gen.writeBooleanField(FormUtils.NM_GLOBAL_EDIT, value.isGlobalEdit());
             gen.writeObjectField(FormUtils.NM_FORM, value.getForm());
             gen.writeStringField(FormUtils.NM_USERNAME, value.getUserName());
             if (StringUtils.isNotBlank(value.getTaskInstanceId())) {
@@ -134,7 +135,7 @@ public class SessionRedisSerializer implements RedisSerializer<Session> {
     }
 
     /**
-     *
+     *  Deserializes a Session object from JSON.
      */
     class SessionDeserializer extends StdDeserializer<Session> {
 
@@ -150,6 +151,7 @@ public class SessionRedisSerializer implements RedisSerializer<Session> {
             result.setId(node.get(FormUtils.NM_ID).asText());
             result.setLocale(new Locale(node.get(FormUtils.NM_LOCALE).asText()));
             result.setDisplayState(node.get(FormUtils.NM_STATE).asText());
+            result.setGlobalEdit(node.get(FormUtils.NM_GLOBAL_EDIT).asBoolean());
 
             result.setForm(formsService.readForm(node.get(FormUtils.NM_FORM)));
             result.setUserName(node.get(FormUtils.NM_USERNAME).asText());

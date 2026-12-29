@@ -50,6 +50,7 @@ public class SessionService {
         session.setId(UUID.randomUUID().toString());
         session.setLocale(ctx.getLocale());
         session.setDisplayState(ctx.getDisplayState());
+        session.setGlobalEdit(true);
 
         String application;
         try {
@@ -74,6 +75,18 @@ public class SessionService {
         session.getForm().setSd(sd);
 
         return session;
+    }
+
+    /**
+     * Updates the provided Session object with the locale, display state, and global edit flag from the given Context.
+     *
+     * @param session the Session object to be updated
+     * @param context the Context providing the new locale, display state, and global edit flag
+     */
+    public void update(Session session, final ContextImpl<? extends AccessClass> context) {
+        session.setLocale(context.getLocale());
+        session.setDisplayState(context.getDisplayState());
+        session.setGlobalEdit(context.isGlobalEdit());
     }
 
     /**

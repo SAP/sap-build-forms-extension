@@ -763,7 +763,7 @@ public interface DataApi extends AccessClass {
      * @param id    The identifier of the field.
      * @param value {@code true} to show the field, {@code false} to hide it.
      */
-    void setVisible(final String rowId, final Identifier id, final boolean value);
+    void setVisible(final Context<? extends AccessClass> ctx, final String rowId, final Identifier id, final boolean value);
 
     /**
      * Sets the visibility of the mixin-scoped field at (rowId, prefixId, id),
@@ -774,7 +774,7 @@ public interface DataApi extends AccessClass {
      * @param id       The mixin-scoped identifier of the field.
      * @param value    {@code true} to show the field, {@code false} to hide it.
      */
-    void setVisible(final String rowId, final Identifier prefixId, final Identifier id, final boolean value);
+    void setVisible(final Context<? extends AccessClass> ctx, final String rowId, final Identifier prefixId, final Identifier id, final boolean value);
 
     /**
      * Sets the visibility of the mixin-scoped field identified by prefixId and id in the root row,
@@ -784,7 +784,7 @@ public interface DataApi extends AccessClass {
      * @param id       The mixin-scoped identifier of the field.
      * @param value    {@code true} to show the field, {@code false} to hide it.
      */
-    void setVisible(final Identifier prefixId, final Identifier id, final boolean value);
+    void setVisible(final Context<? extends AccessClass> ctx, final Identifier prefixId, final Identifier id, final boolean value);
 
     /**
      * Sets the visibility of the field identified by id in the root row,
@@ -793,7 +793,7 @@ public interface DataApi extends AccessClass {
      * @param id    The identifier of the field.
      * @param value {@code true} to show the field, {@code false} to hide it.
      */
-    void setVisible(final Identifier id, final boolean value);
+    void setVisible(final Context<? extends AccessClass> ctx, final Identifier id, final boolean value);
 
     /**
      * Sets the visibility of the field at (rowId, id) and cascades the change to all descendant elements,
@@ -803,7 +803,7 @@ public interface DataApi extends AccessClass {
      * @param id    The identifier of the field.
      * @param value {@code true} to show the field and its descendants, {@code false} to hide them.
      */
-    void setVisibleCascading(final String rowId, final Identifier id, final boolean value);
+    void setVisibleCascading(final Context<? extends AccessClass> ctx, final String rowId, final Identifier id, final boolean value);
 
     /**
      * Sets the visibility of the field identified by id in the root row and cascades the change to all
@@ -812,7 +812,7 @@ public interface DataApi extends AccessClass {
      * @param id    The identifier of the field.
      * @param value {@code true} to show the field and its descendants, {@code false} to hide them.
      */
-    void setVisibleCascading(final Identifier id, final boolean value);
+    void setVisibleCascading(final Context<? extends AccessClass> ctx, final Identifier id, final boolean value);
 
     /**
      * Sets the visibility of the mixin-scoped field at (rowId, prefixId, id) and cascades the change to all
@@ -823,7 +823,7 @@ public interface DataApi extends AccessClass {
      * @param id       The mixin-scoped identifier of the field.
      * @param value    {@code true} to show the field and its descendants, {@code false} to hide them.
      */
-    void setVisibleCascading(final Identifier prefixId, final String rowId, final Identifier id, final boolean value);
+    void setVisibleCascading(final Context<? extends AccessClass> ctx, final Identifier prefixId, final String rowId, final Identifier id, final boolean value);
 
     /**
      * Sets the visibility of the mixin-scoped field identified by prefixId and id in the root row and cascades
@@ -833,7 +833,7 @@ public interface DataApi extends AccessClass {
      * @param id       The mixin-scoped identifier of the field.
      * @param value    {@code true} to show the field and its descendants, {@code false} to hide them.
      */
-    void setVisibleCascading(final Identifier prefixId, final Identifier id, final boolean value);
+    void setVisibleCascading(final Context<? extends AccessClass> ctx, final Identifier prefixId, final Identifier id, final boolean value);
 
     /**
      * Sets the editable state of the field at (rowId, id), overriding the expression-evaluated default.

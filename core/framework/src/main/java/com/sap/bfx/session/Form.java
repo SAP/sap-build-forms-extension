@@ -2,6 +2,7 @@ package com.sap.bfx.session;
 
 import com.sap.bfx.callback.AccessClass;
 import com.sap.bfx.callback.Context;
+import com.sap.bfx.callback.ContextImpl;
 import com.sap.bfx.callback.ElementVisitor;
 import com.sap.bfx.definition.*;
 import com.sap.bfx.exception.ExceptionUtils;
@@ -21,6 +22,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Optional;
+import java.util.Stack;
 
 /**
  * Form class representing a form instance with its elements and associated metadata.
@@ -214,11 +216,12 @@ public class Form extends ElementRow implements FormAttributes {
     /**
      * Sets the visibility of the specified element in the form.
      *
+     * @param ctx   context for the operation
      * @param rowId rowId of the element
      * @param key   key of the element
      * @param value visibility value to set
      */
-    public void setVisible(final String rowId, final String key, final boolean value) {
+    public void setVisible(final Context<? extends AccessClass> ctx, final String rowId, final String key, final boolean value) {
         final var element = FormUtils.findElementByRowAndKey(this, rowId, key);
         if (element == null) {
             log.error("Cannot find element for rowid '{}' and key '{}'", rowId, key);
@@ -226,6 +229,17 @@ public class Form extends ElementRow implements FormAttributes {
         }
         journal.updateVisible(element, rowId, value);
         element.setVisible(value);
+
+        // if value is set to false and the element is a dialog or search help, we need to re-initialize all child
+        // elements of the dialog/search help
+        var ed = sd.findElementByKey(key);
+        if (!value && (UIElementType.Dialog.equals(ed.getType()) || UIElementType.SearchHelp.equals(ed.getType()))) {
+            // create all children new as a template on how they should look like!
+            final var template = FormUtils.create(sd.getElements(), ctx);
+            // sync the new and existing children so that existing look like template
+            FormUtils.sync(sd, journal, this, rowId, (ContextImpl<? extends AccessClass>) ctx, ed.getElements(),
+                    template, FormUtils.findRowById(this, null, rowId).getLeft().getElements());
+        }
     }
 
     /**

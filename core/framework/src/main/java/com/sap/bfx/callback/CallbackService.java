@@ -42,8 +42,8 @@ public class CallbackService {
      * @return the resulting `CallbackResult` after executing the lifecycle hook
      */
     @SuppressWarnings("rawtypes")
-    public CallbackResult callLifecycleHook(final LifecycleHookType type, final Context<? extends AccessClass> ctx,
-                                            CallbackResult previous) {
+    public CallbackResultImpl callLifecycleHook(final LifecycleHookType type, final ContextImpl<? extends AccessClass> ctx,
+                                            CallbackResultImpl previous) {
 
         final var optDefinition = definitionService.findActiveDefinition();
         if (optDefinition.isEmpty()) {
@@ -53,7 +53,7 @@ public class CallbackService {
                 ? ctx.getScenarioDefinition().getVersion()
                 : optDefinition.get().getVersion();
 
-        var result = (previous == null) ? new CallbackResult() : previous;
+        var result = (previous == null) ? new CallbackResultImpl(ctx) : previous;
         var hm = hookMap.get(version);
         if (hm == null) {
             return result;
@@ -68,7 +68,7 @@ public class CallbackService {
             for (var it : hl) {
                 var r = it.before(ctx, result);
                 if (r != null) {
-                    result = r;
+                    result = (CallbackResultImpl) r;
                     if (result.isStopProcessing()) {
                         break;
                     }
@@ -79,7 +79,7 @@ public class CallbackService {
                 for (var it : hl) {
                     var r = it.on(ctx, result);
                     if (r != null) {
-                        result = r;
+                        result = (CallbackResultImpl) r;
                         if (result.isStopProcessing()) {
                             break;
                         }
@@ -89,7 +89,7 @@ public class CallbackService {
             // execute all after calls
             if (!result.isStopProcessing()) {
                 for (var it : hl) {
-                    var r = it.before(ctx, result);
+                    var r = (CallbackResultImpl) it.after(ctx, result);
                     if (r != null) {
                         result = r;
                         if (result.isStopProcessing()) {
@@ -124,7 +124,9 @@ public class CallbackService {
      * @param previous    previous result, can be null
      * @return CallbackResult with results of all handlers
      */
-    public CallbackResult callEvent(final Session session, final String sourceRowId, final String sourceKey, final EventType type, final Context<? extends AccessClass> ctx, CallbackResult previous) {
+    public CallbackResultImpl callEvent(final Session session, final String sourceRowId, final String sourceKey,
+                                    final EventType type, final ContextImpl<? extends AccessClass> ctx,
+                                    CallbackResultImpl previous) {
 
         log.debug("CallbackService.callEvent: started for {}", sourceKey);
 
@@ -138,7 +140,7 @@ public class CallbackService {
         }
 
         final var ehm = eventHandlerMap.get(version);
-        var result = (previous == null) ? new CallbackResult() : previous;
+        var result = (previous == null) ? new CallbackResultImpl(ctx) : previous;
 
         if (ehm != null && ehm.containsKey(sourceKey)) {
             try {
@@ -154,7 +156,7 @@ public class CallbackService {
                     if (it.match(sourceKey, type, ctx.getScenarioDefinition().getVersion())) {
                         var r = it.before(ctx, result);
                         if (r != null) {
-                            result = r;
+                            result = (CallbackResultImpl) r;
                             if (result.isStopProcessing()) {
                                 break;
                             }
@@ -173,7 +175,7 @@ public class CallbackService {
                         if (it.match(sourceKey, type, ctx.getScenarioDefinition().getVersion())) {
                             var r = it.on(ctx, result);
                             if (r != null) {
-                                result = r;
+                                result = (CallbackResultImpl) r;
                                 if (result.isStopProcessing()) {
                                     break;
                                 }
@@ -193,7 +195,7 @@ public class CallbackService {
                         if (it.match(sourceKey, type, ctx.getScenarioDefinition().getVersion())) {
                             var r = it.after(ctx, result);
                             if (r != null) {
-                                result = r;
+                                result = (CallbackResultImpl) r;
                                 if (result.isStopProcessing()) {
                                     break;
                                 }
