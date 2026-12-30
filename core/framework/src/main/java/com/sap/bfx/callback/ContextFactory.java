@@ -46,14 +46,13 @@ public class ContextFactory {
                                                                   final ScenarioDefinition sd, final Session session,
                                                                   final String displayState, final Locale locale,
                                                                   final String sourceRowId, final String sourceKey,
-                                                                  final String taskInstanceId, final boolean globalEdit) {
+                                                                  final String taskInstanceId) {
         var ctx = new ContextImpl<AC>();
 
         // set data in context
         ctx.acFactory = this.acFactory;
         ctx.apiFactory = this.apiFactory;
         ctx.user = securitySession.getUser();
-        ctx.globalEdit = globalEdit;
         ctx.authObject = securitySession.getTokenValue();
         ctx.source = new ElementPos(sourceRowId, sourceKey);
 

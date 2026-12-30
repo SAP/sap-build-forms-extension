@@ -56,6 +56,7 @@ export enum UserEventType {
     LeaveFocus = "leaveFocus",
     Sort = "sort",
     Browse = "browse",
+    CloseDlg = "closeDlg",
 }
 
 /**

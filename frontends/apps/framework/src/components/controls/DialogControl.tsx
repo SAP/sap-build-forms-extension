@@ -9,6 +9,9 @@ import { update } from "../../features/sessions/sessionSlice"
 import { ElementProp } from "../../features/sessions/journal"
 import ControlGridContainer from "./ControlGridContainer"
 import ToolbarControl from "./ToolbarControl"
+import { triggerEvent } from "../../features/sessions/sessionActions"
+import { UserEventType } from "../../features/sessions/definitions"
+import { useMessages } from "commons"
 
 /**
  *
@@ -19,6 +22,7 @@ export default function (props: ControlProps) {
     const { def, rowId, texts } = props
     const dispatch = useAppDispatch()
     const form = useAppSelector((state) => state.session.form)
+    const messages = useMessages()
     const element = FormService.findElementByRowAndKey(rowId, def.key, form)
 
     // console.log(`DialogControl: ${def.key} - ${element?.vi}`)
@@ -29,6 +33,12 @@ export default function (props: ControlProps) {
     }
 
     const hasSize = def.size?.height || def.size?.width
+
+    const handleClose = async () => {
+        // console.log("called handleClose::start")
+        await dispatch(triggerEvent({ type: UserEventType.CloseDlg, def, rowId, messages }))
+        // console.log("called handleClose::end")
+    }
 
     return (
         <>
@@ -44,16 +54,7 @@ export default function (props: ControlProps) {
                                 : undefined
                         }
                         footer={<ToolbarControl {...props} def={def.footer!} slot="footer" />}
-                        onClose={() =>
-                            dispatch(
-                                update({
-                                    def,
-                                    rowId,
-                                    prop: ElementProp.Visible,
-                                    value: false,
-                                }),
-                            )
-                        }
+                        onClose={handleClose}
                     >
                         <ControlGridContainer {...props} />
                     </Dialog>,

@@ -18,6 +18,6 @@ public final class Session {
     private Collection<Settings> settings;
     private String userName;
     private String taskInstanceId;
-    private boolean globalEdit;
+    private boolean globalEdit = true;
     private Map<String, Object> additionalData = new HashMap<>();
 }

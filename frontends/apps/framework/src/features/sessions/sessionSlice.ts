@@ -108,43 +108,10 @@ export const sessionSlice = createSlice({
                 // console.log(state.journal)
             }
         },
-        // deleteRow: (state, action: PayloadAction<DeleteRowInput>) => {
-        //     const element = FormService.findElementByRowAndKey(
-        //         action.payload.rowId,
-        //         action.payload.key,
-        //         state.form,
-        //     )
-        //     if (element) {
-        //         JournalService.addDeleted(
-        //             state.journal,
-        //             action.payload.rowId,
-        //             action.payload.key,
-        //             action.payload.deleteRowId,
-        //         )
-
-        //         // remove the row from the table
-        //         const table = element.va as TableInfo
-        //         // remove the row from the "rows" array
-        //         console.log(`Delete ${action.payload.deleteRowId} => ${table.r!}`)
-        //         console.log(table.d)
-        //         table.r!.splice(
-        //             table.r!.findIndex((it) => it === action.payload.deleteRowId),
-        //             1,
-        //         )
-        //         // remove row from the "data" object (named "d")
-        //         delete table.d![action.payload.deleteRowId]
-        //         console.log(`Deleted! r: ${table.r!}`)
-        //         console.log(table.d)
-        //         // decrease size of the table
-        //         table.s--
-        //         // this is a little hack to indicate a state change
-        //         state.ignore = !state.ignore
-        //     }
-        // },
         downloadAttachment: (state, action: PayloadAction<DownloadAttachmentInput>) => {
             window.open(
                 getRouterBaseName() +
-                `api/v1/attachments/${state.id}/${action.payload.key}/${action.payload.id}`,
+                    `api/v1/attachments/${state.id}/${action.payload.key}/${action.payload.id}`,
             )
         },
         resetFlag: (state) => {

@@ -127,7 +127,7 @@ public class AttachmentController {
                 EventType.UploadAttachmentAuth, false, rowId, key);
 
         var context = contextFactory.createContext(securitySession, session.getForm().getSd(), session,
-                session.getDisplayState(), session.getLocale(), rowId, key, null, session.isGlobalEdit());
+                session.getDisplayState(), session.getLocale(), rowId, key, null);
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, context, null);
 
         // TODO(ML) Read and apply Journal if we add some lifecycle/event callbacks here
@@ -199,8 +199,7 @@ public class AttachmentController {
                 EventType.DownloadAttachmentAuth, false, null, (String) null);
 
         var context = contextFactory.createContext(securitySession, session.getForm().getSd(), session,
-                session.getDisplayState(), session.getLocale(), null, null, null,
-                session.isGlobalEdit());
+                session.getDisplayState(), session.getLocale(), null, null, null);
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, context, null);
 
         final var opt = attachmentService.load(session.getForm(), key, id, context);
@@ -276,7 +275,7 @@ public class AttachmentController {
                 EventType.DeleteAttachmentAuth, false, rowId, key);
 
         var context = contextFactory.createContext(securitySession, session.getForm().getSd(), session,
-                session.getDisplayState(), session.getLocale(), rowId, key, null, session.isGlobalEdit());
+                session.getDisplayState(), session.getLocale(), rowId, key, null);
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, context, null);
 
         if (!attachmentService.deleteAttachment(session.getForm(), rowId, key, id, context)) {

@@ -47,7 +47,8 @@ export interface SessionResponse {
     dvhs?: Record<string, Record<string, string>>
     operation?: FrontendOperation
     additionalInformation?: string
-    showContext?: boolean
+    showContext: boolean
+    globalEdit: boolean
 }
 
 /**
@@ -91,7 +92,7 @@ export const createSession = createAsyncThunk(
         if (apiOk(response.status)) {
             return Promise.resolve(response)
         } else {
-            debugger
+            // debugger
             console.error(`Error in createSession: ${response.status}:'${response.data}'`)
             let errorInfo: Record<string, PrimitiveType> = {}
             if (typeof response.data === "object") {
@@ -119,6 +120,8 @@ export function isEventValid(type: UserEventType, def: Definition): boolean {
         case UserEventType.Sort:
         case UserEventType.Browse:
             return def.uiElement == UIElement.Table
+        case UserEventType.CloseDlg:
+            return def.uiElement == UIElement.Dialog || def.uiElement == UIElement.SearchHelp
         default:
             return def?.events?.includes(type) ? true : false
     }
@@ -146,6 +149,8 @@ function isEventPrerequisiteFullfilled(
         case UserEventType.Sort:
         case UserEventType.Browse:
             return def.uiElement == UIElement.Table
+        case UserEventType.CloseDlg:
+            return def.uiElement == UIElement.Dialog || def.uiElement == UIElement.SearchHelp
         default:
             return JournalService.existsElement(session.journal, rowId, key)
     }
@@ -171,6 +176,8 @@ export const triggerEvent = createAsyncThunk(
         thunkAPI,
     ): Promise<AxiosResponse<SessionResponse | BackendError | string> | undefined> => {
         console.log(`triggerEvent is called on '${def.id}' with type for '${type}'`)
+
+        // debugger
 
         if (isEventValid(type, def)) {
             // console.log(`Event found ${def.events[type]}`)
@@ -200,8 +207,8 @@ export const triggerEvent = createAsyncThunk(
                     const status = err.request?.status as number
                     if (status === 401) {
                         err = {
-                            "error_code": err.request.status as number,
-                            "data": JSON.parse(err.request.response)?.loginUrl
+                            error_code: err.request.status as number,
+                            data: JSON.parse(err.request.response)?.loginUrl,
                         } as UnauthenticatedError
                         messages.login(err)
                         return Promise.reject(err)
@@ -253,18 +260,9 @@ export const deleteRow = createAsyncThunk(
         // console.log(`Event found ${def.events[type]}`)
         const session = (thunkAPI.getState() as any).session as SessionState
         // console.log(session.journal)
-        const element = FormService.findElementByRowAndKey(
-            rowId,
-            def.key,
-            session.form,
-        )
+        const element = FormService.findElementByRowAndKey(rowId, def.key, session.form)
         if (element) {
-            JournalService.addDeleted(
-                session.journal,
-                rowId,
-                def.key,
-                deleteRowId,
-            )
+            JournalService.addDeleted(session.journal, rowId, def.key, deleteRowId)
 
             try {
                 let response = await backend.callQueued(
@@ -301,14 +299,15 @@ export const deleteRow = createAsyncThunk(
 )
 
 /**
- *  
+ *
  * @param state
  * @param action
  */
 export function handleSessionResponse(
     state: SessionState,
     action: PayloadAction<
-        AxiosResponse<string | BackendError | UnauthenticatedError | SessionResponse, any> | undefined,
+        | AxiosResponse<string | BackendError | UnauthenticatedError | SessionResponse, any>
+        | undefined,
         string,
         {
             arg: TriggerEventRequest | AttachmentRequest | CreateSessionRequest
@@ -358,11 +357,19 @@ export function handleSessionResponse(
             switch (data.msg[0].style) {
                 case "Toast":
                     // console.log("Toast found in server return")
-                    action.meta.arg.messages.toast(data.msg[0].severity, data.msg[0].key, data.msg[0].params)
+                    action.meta.arg.messages.toast(
+                        data.msg[0].severity,
+                        data.msg[0].key,
+                        data.msg[0].params,
+                    )
                     break
                 case "Dialog":
                     // console.log("Dialog found in server return")
-                    action.meta.arg.messages.dialog(data.msg[0].severity, data.msg[0].key, data.msg[0].params)
+                    action.meta.arg.messages.dialog(
+                        data.msg[0].severity,
+                        data.msg[0].key,
+                        data.msg[0].params,
+                    )
                     break
                 default:
                     console.warn(`Unsupported message style ${data.msg[0].style}`)
@@ -401,6 +408,8 @@ export function handleSessionResponse(
         // show context is always readonly
         if (data.showContext) {
             state.globalReadonly = true
+        } else {
+            state.globalReadonly = !data.globalEdit
         }
     }
 }

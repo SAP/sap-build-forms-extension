@@ -152,7 +152,7 @@ public class SessionController {
                     EventType.StartProcessAuth, false, sourceRowId, sourceKey);
         }
         var context = contextFactory.createContext(securitySession, null, null, null, null, sourceRowId, sourceKey,
-                session.getTaskInstanceId(), session.isGlobalEdit());
+                session.getTaskInstanceId());
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, context, null);
 
         // read scenario-definition
@@ -165,7 +165,9 @@ public class SessionController {
 
         // Creating "real" context
         context = contextFactory.createContext(securitySession, sd, session, context.getDisplayState(),
-                context.getLocale(), sourceRowId, sourceKey, context.getTaskInstanceId(), session.isGlobalEdit());
+                context.getLocale(), sourceRowId, sourceKey, context.getTaskInstanceId());
+        // necessary to exchange the context (previous was the pre-context that isn't valid anymore
+        result.setCtx(context);
 
         // execute event handlers
         var optEvent = EventType.valueByKey(command);
@@ -287,7 +289,7 @@ public class SessionController {
 
         // Callback at begin of round-trip
         final var preContext =
-                contextFactory.createContext(securitySession, null, null, state, locale, null, null, taskInstanceId, true);
+                contextFactory.createContext(securitySession, null, null, state, locale, null, null, taskInstanceId);
         var result = callbackService.callLifecycleHook(LifecycleHookType.StartRoundtrip, preContext, null);
 
         // Collect and define variables for context
@@ -315,7 +317,9 @@ public class SessionController {
         // context!
         var session = sessionService.create(sd, form, preContext);
         var context = contextFactory.createContext(securitySession, sd, session, preContext.getDisplayState(),
-                preContext.getLocale(), null, null, preContext.getTaskInstanceId(), true);
+                preContext.getLocale(), null, null, preContext.getTaskInstanceId());
+        // necessary to exchange the context (previous was the pre-context that isn't valid anymore
+        result.setCtx(context);
 
         if (isTaskContext) {
             session.setTaskInstanceId(taskInstanceId);

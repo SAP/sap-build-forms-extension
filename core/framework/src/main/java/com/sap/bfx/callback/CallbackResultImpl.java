@@ -138,12 +138,12 @@ public class CallbackResultImpl implements CallbackResult {
 
     @Override
     public boolean isGlobalEdit() {
-        return ctx.globalEdit;
+        return ctx.isGlobalEdit();
     }
 
     @Override
     public void setGlobalEdit(final boolean globalEdit) {
-        ctx.globalEdit = globalEdit;
+        ctx.setGlobalEdit(globalEdit);
     }
 
     /**

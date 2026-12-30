@@ -1,9 +1,6 @@
 package com.sap.bfx.callback;
 
-import com.sap.bfx.definition.DefinitionService;
-import com.sap.bfx.definition.ElementDefinition;
-import com.sap.bfx.definition.EventType;
-import com.sap.bfx.definition.Message;
+import com.sap.bfx.definition.*;
 import com.sap.bfx.exception.ExceptionUtils;
 import com.sap.bfx.exception.FormsCoreException;
 import com.sap.bfx.exception.NotAuthorizedException;
@@ -215,8 +212,24 @@ public class CallbackService {
             } else if (EventType.Browse.equals(type) || EventType.Delete.equals(type)) {
                 final var element = FormUtils.findElementByRowAndKey(session.getForm(), sourceRowId, sourceKey);
                 session.getJournal().addUpdated(sourceRowId, element, ChangePropertyType.Value, element.getValue());
+            } else if (EventType.CloseDlg.equals(type)) {
+                // this is just a placeholder to avoid the following exception, handling for this event is below...
             } else {
-                throw new FormsCoreException(String.format("No handlers found for '%s' of '%s' in version '%d'", type, sourceKey, version));
+                throw new FormsCoreException(String.format("No handlers found for '%s' of '%s' in version '%d'",
+                        type, sourceKey, version));
+            }
+        }
+        // the default behaviour for close-dialog events will always be executed!
+        final var ed = ctx.getScenarioDefinition().findElementByKey(sourceKey);
+        if (EventType.CloseDlg.equals(type)
+                || (EventType.Action.equals(type) && UIElementType.SearchHelp.equals(ed.getType()))) {
+
+            if (UIElementType.Dialog.equals(ed.getType())) {
+                session.getForm().setVisible(ctx, sourceRowId, sourceKey, false);
+            } else if (UIElementType.SearchHelp.equals(ed.getType())) {
+                session.getForm().clearDialog(ctx, ed, sourceRowId);
+            } else {
+                throw new FormsCoreException(String.format("CloseDialog sent for ui-type %s", ed.getType()));
             }
         }
 

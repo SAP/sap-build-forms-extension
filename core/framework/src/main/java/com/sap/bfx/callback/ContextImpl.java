@@ -29,7 +29,6 @@ public class ContextImpl<AC extends AccessClass> implements Context<AC> {
     EventType eventType;
     String taskInstanceId;
     Object authObject;
-    boolean globalEdit;
 
     @Override
     public <T extends Api> T getApi(Class<T> apiCls) {
@@ -184,7 +183,7 @@ public class ContextImpl<AC extends AccessClass> implements Context<AC> {
      * @return true if in global edit mode, false otherwise
      */
     public boolean isGlobalEdit() {
-        return globalEdit;
+        return session.isGlobalEdit();
     }
 
     /**
@@ -194,6 +193,6 @@ public class ContextImpl<AC extends AccessClass> implements Context<AC> {
      * @param globalEdit true to enable global edit mode, false to disable it
      */
     public void setGlobalEdit(boolean globalEdit) {
-        this.globalEdit = globalEdit;
+        session.setGlobalEdit(globalEdit);
     }
 }

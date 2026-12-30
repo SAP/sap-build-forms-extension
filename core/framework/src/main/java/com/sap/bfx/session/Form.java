@@ -234,12 +234,24 @@ public class Form extends ElementRow implements FormAttributes {
         // elements of the dialog/search help
         var ed = sd.findElementByKey(key);
         if (!value && (UIElementType.Dialog.equals(ed.getType()) || UIElementType.SearchHelp.equals(ed.getType()))) {
-            // create all children new as a template on how they should look like!
-            final var template = FormUtils.create(sd.getElements(), ctx);
-            // sync the new and existing children so that existing look like template
-            FormUtils.sync(sd, journal, this, rowId, (ContextImpl<? extends AccessClass>) ctx, ed.getElements(),
-                    template, FormUtils.findRowById(this, null, rowId).getLeft().getElements());
+            clearDialog(ctx, ed, rowId);
         }
+    }
+
+    /**
+     * Clears the dialog or search help specified by the rowId and element definition.
+     *
+     * @param ctx   context for the operation
+     * @param ed    element definition of the dialog or search help
+     * @param rowId rowId of the dialog or search help
+     */
+    public void clearDialog(final Context<? extends AccessClass> ctx, final ElementDefinition ed, final String rowId) {
+        // create all children new as a template on how they should look like!
+        final var template = FormUtils.create(sd.getElements(), ctx);
+        // sync the new and existing children so that existing look like template
+        FormUtils.sync(sd, journal, this, rowId, (ContextImpl<? extends AccessClass>) ctx, ed.getElements(),
+                template, FormUtils.findRowById(this, null, rowId).getLeft().getElements());
+
     }
 
     /**

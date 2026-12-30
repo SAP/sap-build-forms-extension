@@ -22,6 +22,8 @@ import { useAppDispatch, useAppSelector } from "../../features/store"
 import { FormService } from "../../features/sessions/forms"
 import { elementInfo2ValueState, elementInfo2ValueStateText } from "./utils"
 import ControlGridContainer from "./ControlGridContainer"
+import { triggerEvent } from "../../features/sessions/sessionActions"
+import { UserEventType } from "../../features/sessions/definitions"
 
 /**
  *
@@ -54,6 +56,15 @@ function SearchDialog(props: DetailDialogProps) {
     const messages = useMessages()
     const dispatch = useAppDispatch()
 
+    // handles closing either via close button or ESC directly on the dialog
+    const handleClose = async () => {
+        // console.log("called handleClose::start")
+        dispatch(triggerEvent({ type: UserEventType.CloseDlg, def, rowId, messages })).finally(() =>
+            setVisible(false),
+        )
+        // console.log("called handleClose::end")
+    }
+
     return (
         <>
             {ReactDOM.createPortal(
@@ -68,7 +79,7 @@ function SearchDialog(props: DetailDialogProps) {
                             design="Footer"
                             endContent={
                                 <>
-                                    <Button onClick={() => setVisible(false)}>
+                                    <Button onClick={handleClose}>
                                         {intl.formatMessage({ id: "sh_dialog_close" })}
                                     </Button>
                                     <Button
@@ -84,9 +95,13 @@ function SearchDialog(props: DetailDialogProps) {
                             }
                         />
                     }
-                    onClose={() => setVisible(false)}
+                    onClose={handleClose}
                     stretch={!def.size?.height && !def.size?.width}
-                    style={def.size?.height || def.size?.width ? { height: def.size?.height, width: def.size?.width } : undefined}
+                    style={
+                        def.size?.height || def.size?.width
+                            ? { height: def.size?.height, width: def.size?.width }
+                            : undefined
+                    }
                 >
                     <ControlGridContainer {...props} asTableCell={false} />
                 </Dialog>,

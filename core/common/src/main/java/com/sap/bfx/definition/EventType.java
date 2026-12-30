@@ -2,6 +2,7 @@ package com.sap.bfx.definition;
 
 import com.sap.bfx.utils.Identifier;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -10,6 +11,7 @@ public enum EventType implements Identifier {
     Action("action"),
     Browse("browse"),
     Change("change"),
+    CloseDlg("closeDlg"),
     Delete("delete"),
     EnterFocus("enterFocus"),
     LeaveFocus("leaveFocus"),
@@ -34,7 +36,7 @@ public enum EventType implements Identifier {
 
     public static Optional<EventType> valueByKey(String key) {
         final var k = StringUtils.trim(StringUtils.lowerCase(key));
-        return Arrays.stream(EventType.values()).filter(it -> StringUtils.equals(it.getIdentifier(), k)).findFirst();
+        return Arrays.stream(EventType.values()).filter(it -> Strings.CI.equals(it.getIdentifier(), k)).findFirst();
     }
 
     @Override
